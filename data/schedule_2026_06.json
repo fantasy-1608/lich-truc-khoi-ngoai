@@ -4,23 +4,17 @@
     "2026-06-12": "tour-1"
   },
   "doctorOverrides": {
-    "2026-06-04": [
-      "Bs. Tòng",
-      "Bs. Loan",
-      "Bs. Tôn",
-      "Bs. Kiệt"
-    ],
     "2026-06-01": [
       "Bs. Tuấn",
       "Bs. Thông",
       "Bs. Mẫn",
       "Bs. An"
     ],
-    "2026-06-05": [
-      "Bs. Tuấn",
-      "Bs. Thông",
-      "Bs. Mẫn",
-      "Bs. An"
+    "2026-06-02": [
+      "Bs. Tiến",
+      "Bs. Tân",
+      "Bs. Hiển",
+      "Bs. Minh"
     ],
     "2026-06-03": [
       "Bs. Anh",
@@ -28,11 +22,17 @@
       "Bs. Phúc",
       "Bs. Cảnh"
     ],
-    "2026-06-02": [
-      "Bs. Tiến",
-      "Bs. Tân",
-      "Bs. Hiển",
-      "Bs. Minh"
+    "2026-06-04": [
+      "Bs. Tòng",
+      "Bs. Loan",
+      "Bs. Tôn",
+      "Bs. Kiệt"
+    ],
+    "2026-06-05": [
+      "Bs. Tuấn",
+      "Bs. Thông",
+      "Bs. Mẫn",
+      "Bs. An"
     ],
     "2026-06-12": [
       "Bs. Anh",
@@ -46,63 +46,365 @@
       "Bs. Cảnh",
       "Bs. Dung"
     ],
-    "2026-06-27": [
-      "Bs. Anh",
-      "Bs. Luận",
-      "Bs. Cảnh",
-      "Bs. Phúc"
-    ],
     "2026-06-23": [
       "Bs. Anh",
       "Bs. Luận",
       "Bs. Cảnh",
       "Bs. Dung"
+    ],
+    "2026-06-27": [
+      "Bs. Anh",
+      "Bs. Luận",
+      "Bs. Cảnh",
+      "Bs. Phúc"
     ]
+  },
+  "scheduleSnapshots": {
+    "2026-06-01": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Thông",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-02": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    },
+    "2026-06-03": {
+      "tourId": "tour-1",
+      "doctors": [
+        "Bs. Anh",
+        "Bs. Luận",
+        "Bs. Phúc",
+        "Bs. Cảnh"
+      ],
+      "tourName": "Bs. Anh"
+    },
+    "2026-06-04": {
+      "tourId": "tour-2",
+      "doctors": [
+        "Bs. Tòng",
+        "Bs. Loan",
+        "Bs. Tôn",
+        "Bs. Kiệt"
+      ],
+      "tourName": "Bs. Tòng"
+    },
+    "2026-06-05": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Thông",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-06": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    },
+    "2026-06-07": {
+      "tourId": "tour-1",
+      "doctors": [
+        "Bs. Anh",
+        "Bs. Luận",
+        "Bs. Phúc",
+        "Bs. Cảnh"
+      ],
+      "tourName": "Bs. Anh"
+    },
+    "2026-06-08": {
+      "tourId": "tour-2",
+      "doctors": [
+        "Bs. Tòng",
+        "Bs. Loan",
+        "Bs. Đức",
+        "Bs. Kiệt"
+      ],
+      "tourName": "Bs. Tòng"
+    },
+    "2026-06-09": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Linh",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-10": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    },
+    "2026-06-11": {
+      "tourId": "tour-2",
+      "doctors": [
+        "Bs. Tòng",
+        "Bs. Loan",
+        "Bs. Đức",
+        "Bs. Kiệt"
+      ],
+      "tourName": "Bs. Tòng"
+    },
+    "2026-06-12": {
+      "tourId": "tour-1",
+      "doctors": [
+        "Bs. Anh",
+        "Bs. Luận",
+        "Bs. Phúc",
+        "Bs. Dung"
+      ],
+      "tourName": "Bs. Anh"
+    },
+    "2026-06-13": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Linh",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-14": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    },
+    "2026-06-15": {
+      "tourId": "tour-1",
+      "doctors": [
+        "Bs. Anh",
+        "Bs. Luận",
+        "Bs. Phúc",
+        "Bs. Cảnh"
+      ],
+      "tourName": "Bs. Anh"
+    },
+    "2026-06-16": {
+      "tourId": "tour-2",
+      "doctors": [
+        "Bs. Tòng",
+        "Bs. Loan",
+        "Bs. Đức",
+        "Bs. Kiệt"
+      ],
+      "tourName": "Bs. Tòng"
+    },
+    "2026-06-17": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Linh",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-18": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    },
+    "2026-06-19": {
+      "tourId": "tour-1",
+      "doctors": [
+        "Bs. Anh",
+        "Bs. Luận",
+        "Bs. Cảnh",
+        "Bs. Dung"
+      ],
+      "tourName": "Bs. Anh"
+    },
+    "2026-06-20": {
+      "tourId": "tour-2",
+      "doctors": [
+        "Bs. Tòng",
+        "Bs. Loan",
+        "Bs. Đức",
+        "Bs. Kiệt"
+      ],
+      "tourName": "Bs. Tòng"
+    },
+    "2026-06-21": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Linh",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-22": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    },
+    "2026-06-23": {
+      "tourId": "tour-1",
+      "doctors": [
+        "Bs. Anh",
+        "Bs. Luận",
+        "Bs. Cảnh",
+        "Bs. Dung"
+      ],
+      "tourName": "Bs. Anh"
+    },
+    "2026-06-24": {
+      "tourId": "tour-2",
+      "doctors": [
+        "Bs. Tòng",
+        "Bs. Loan",
+        "Bs. Đức",
+        "Bs. Kiệt"
+      ],
+      "tourName": "Bs. Tòng"
+    },
+    "2026-06-25": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Linh",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-26": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    },
+    "2026-06-27": {
+      "tourId": "tour-1",
+      "doctors": [
+        "Bs. Anh",
+        "Bs. Luận",
+        "Bs. Cảnh",
+        "Bs. Phúc"
+      ],
+      "tourName": "Bs. Anh"
+    },
+    "2026-06-28": {
+      "tourId": "tour-2",
+      "doctors": [
+        "Bs. Tòng",
+        "Bs. Loan",
+        "Bs. Đức",
+        "Bs. Kiệt"
+      ],
+      "tourName": "Bs. Tòng"
+    },
+    "2026-06-29": {
+      "tourId": "tour-4",
+      "doctors": [
+        "Bs. Tuấn",
+        "Bs. Linh",
+        "Bs. Mẫn",
+        "Bs. An"
+      ],
+      "tourName": "Bs. Tuấn"
+    },
+    "2026-06-30": {
+      "tourId": "tour-3",
+      "doctors": [
+        "Bs. Tiến",
+        "Bs. Tân",
+        "Bs. Hiển",
+        "Bs. Minh"
+      ],
+      "tourName": "Bs. Tiến"
+    }
   },
   "departmentAssignments": {
     "2026-06-01": {
-      "ungTruc": [
-        "Bs. Tân"
-      ],
       "pkdk": [
         "Bs. Anh",
         "Bs. Hiền"
+      ],
+      "ungTruc": [
+        "Bs. Tân"
       ]
     },
     "2026-06-02": {
-      "ungTruc": [
-        "Bs. Anh"
-      ],
       "pkdk": [
         "Bs. Hiền",
         "Bs. Tôn"
+      ],
+      "ungTruc": [
+        "Bs. Anh"
       ]
     },
     "2026-06-03": {
-      "ungTruc": [
-        "Bs. Tôn"
-      ],
       "pkdk": [
         "Bs. Mẫn",
         "Bs. Hiền"
+      ],
+      "ungTruc": [
+        "Bs. Tôn"
       ]
     },
     "2026-06-04": {
-      "ungTruc": [
-        "Bs. Mẫn"
-      ],
       "pkdk": [
         "Bs. Hiền",
         "Bs. Tân"
+      ],
+      "ungTruc": [
+        "Bs. Mẫn"
       ]
     },
     "2026-06-05": {
-      "ungTruc": [
-        "Bs. Tân"
-      ],
       "pkdk": [
         "Bs. Hiền",
         "Bs. Anh"
+      ],
+      "ungTruc": [
+        "Bs. Tân"
       ]
     },
     "2026-06-08": {
@@ -115,48 +417,48 @@
       ]
     },
     "2026-06-09": {
-      "ungTruc": [
-        "Bs. Tân"
-      ],
       "pkdk": [
         "Bs. Hiền",
         "Bs. Anh"
-      ]
-    },
-    "2026-06-10": {
-      "ungTruc": [
-        "Bs. Đức"
       ],
-      "pkdk": [
-        "Bs. Tôn",
-        "Bs. Hiền"
-      ]
-    },
-    "2026-06-11": {
       "ungTruc": [
-        "Bs. Dung"
-      ],
-      "pkdk": [
-        "Bs. Mẫn",
-        "Bs. Hiền"
-      ]
-    },
-    "2026-06-12": {
-      "ungTruc": [
-        "Bs. Mẫn"
-      ],
-      "pkdk": [
-        "Bs. Tôn",
         "Bs. Tân"
       ]
     },
-    "2026-06-15": {
+    "2026-06-10": {
+      "pkdk": [
+        "Bs. Tôn",
+        "Bs. Hiền"
+      ],
       "ungTruc": [
         "Bs. Đức"
-      ],
+      ]
+    },
+    "2026-06-11": {
       "pkdk": [
         "Bs. Mẫn",
         "Bs. Hiền"
+      ],
+      "ungTruc": [
+        "Bs. Dung"
+      ]
+    },
+    "2026-06-12": {
+      "pkdk": [
+        "Bs. Tôn",
+        "Bs. Tân"
+      ],
+      "ungTruc": [
+        "Bs. Mẫn"
+      ]
+    },
+    "2026-06-15": {
+      "pkdk": [
+        "Bs. Mẫn",
+        "Bs. Hiền"
+      ],
+      "ungTruc": [
+        "Bs. Đức"
       ]
     },
     "2026-06-16": {
