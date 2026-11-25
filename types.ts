@@ -31,10 +31,23 @@ export interface RotationVersion {
   cycleMonth: string;
 }
 
+export interface HolidayTourPeriod {
+  id: string;
+  name: string;
+  startDate: string; // YYYY-MM-DD (inclusive)
+  endDate: string; // YYYY-MM-DD (inclusive)
+  tourName: string; // e.g. "Tua Tết"
+  doctors: string[]; // 1..6 doctor names (existing or brand-new)
+  insertionIndex: number; // 0..4 relative to active 4-tour cycle
+  createdAt?: string;
+  createdBy?: string;
+}
+
 export interface RotationConfig {
   baselineEffectiveDate?: string;
   baseline: RotationRoster;
   versions: RotationVersion[];
+  holidayPeriods?: HolidayTourPeriod[];
 }
 
 export enum View {

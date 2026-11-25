@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { RotationConfig, RotationRoster, RotationVersion } from '../types';
+import { HolidayTourPeriod, RotationConfig, RotationRoster, RotationVersion } from '../types';
 import {
   swapPreceding,
   resolveDay,
   previewRotation,
+  previewHolidayPeriod,
+  validateHolidayPeriods,
   nextCycleMonth,
   dayNumber,
   addDays,
@@ -130,5 +132,165 @@ describe('periodic rotation', () => {
   it('rejects empty or repeated roster slots', () => {
     expect(() => swapPreceding(['a', 'a', 'b', 'c'], 'a')).toThrow();
     expect(() => validateRoster(baseline)).toThrow('ít nhất 4');
+  });
+});
+
+describe('holiday tour periods (5th tour insertion)', () => {
+  const makePeriod = (overrides: Partial<HolidayTourPeriod> = {}): HolidayTourPeriod => ({
+    id: 'tet-2027',
+    name: 'Tết Nguyên Đán 2027',
+    startDate: '2027-02-05',
+    endDate: '2027-02-12',
+    tourName: 'Tua Tết',
+    doctors: ['Bs. Tăng Cường A', 'Bs. Tăng Cường B'],
+    insertionIndex: 2, // Sau t1, trước t2
+    ...overrides,
+  });
+
+  it('inserts 5th tour during holiday and resumes 4-tour cycle seamlessly across all boundary lengths', () => {
+    // Anchor 2026-10-04 = t0 -> 2027-02-05 (124 days) = t0
+    // 1) 8-day period (2027-02-05 .. 2027-02-12): ends on Tua Tết
+    const cfgEndOnHoliday: RotationConfig = { ...config, holidayPeriods: [makePeriod()] };
+    expect(resolveDay('2027-02-04', cfgEndOnHoliday, {}).tourId).toBe('t3');
+    expect(resolveDay('2027-02-05', cfgEndOnHoliday, {}).tourId).toBe('t0');
+    expect(resolveDay('2027-02-06', cfgEndOnHoliday, {}).tourId).toBe('t1');
+    expect(resolveDay('2027-02-07', cfgEndOnHoliday, {}).doctors).toEqual([
+      'Bs. Tăng Cường A',
+      'Bs. Tăng Cường B',
+    ]);
+    expect(resolveDay('2027-02-08', cfgEndOnHoliday, {}).tourId).toBe('t2');
+    expect(resolveDay('2027-02-12', cfgEndOnHoliday, {}).tourName).toBe('Tua Tết');
+    expect(resolveDay('2027-02-13', cfgEndOnHoliday, {}).tourId).toBe('t2');
+    expect(resolveDay('2027-02-14', cfgEndOnHoliday, {}).tourId).toBe('t3');
+    expect(resolveDay('2027-02-15', cfgEndOnHoliday, {}).tourId).toBe('t0');
+
+    // 2) 7-day period (2027-02-05 .. 2027-02-11): day after endDate would have been Tua Tết -> skips to t2
+    const cfgSkipHolidayNext: RotationConfig = {
+      ...config,
+      holidayPeriods: [makePeriod({ endDate: '2027-02-11' })],
+    };
+    expect(resolveDay('2027-02-11', cfgSkipHolidayNext, {}).tourId).toBe('t1');
+    expect(resolveDay('2027-02-12', cfgSkipHolidayNext, {}).tourId).toBe('t2');
+    expect(resolveDay('2027-02-13', cfgSkipHolidayNext, {}).tourId).toBe('t3');
+
+    // 3) 9-day period (2027-02-05 .. 2027-02-13): ends on regular t2 -> next day is t3
+    const cfgEndOnRegular: RotationConfig = {
+      ...config,
+      holidayPeriods: [makePeriod({ endDate: '2027-02-13' })],
+    };
+    expect(resolveDay('2027-02-13', cfgEndOnRegular, {}).tourId).toBe('t2');
+    expect(resolveDay('2027-02-14', cfgEndOnRegular, {}).tourId).toBe('t3');
+
+    // 4) 1-day period inserted right on 2027-02-07
+    const cfgOneDay: RotationConfig = {
+      ...config,
+      holidayPeriods: [makePeriod({ startDate: '2027-02-07', endDate: '2027-02-07' })],
+    };
+    expect(resolveDay('2027-02-06', cfgOneDay, {}).tourId).toBe('t1');
+    expect(resolveDay('2027-02-07', cfgOneDay, {}).tourName).toBe('Tua Tết');
+    expect(resolveDay('2027-02-08', cfgOneDay, {}).tourId).toBe('t2');
+  });
+
+  it('chains multiple holiday periods across years without shifting earlier schedules', () => {
+    const tet2027 = makePeriod({ id: 'tet-2027', startDate: '2027-02-05', endDate: '2027-02-12' });
+    const tet2028 = makePeriod({
+      id: 'tet-2028',
+      name: 'Tết Nguyên Đán 2028',
+      startDate: '2028-01-25',
+      endDate: '2028-01-30',
+      doctors: ['Bs. Tết 2028'],
+      insertionIndex: 0,
+    });
+    const cfg2027: RotationConfig = { ...config, holidayPeriods: [tet2027] };
+    const cfgBoth: RotationConfig = { ...config, holidayPeriods: [tet2027, tet2028] };
+
+    expect(resolveDay('2027-02-10', cfgBoth, {})).toEqual(resolveDay('2027-02-10', cfg2027, {}));
+    expect(resolveDay('2027-06-15', cfgBoth, {})).toEqual(resolveDay('2027-06-15', cfg2027, {}));
+
+    const dayBefore2028 = resolveDay('2028-01-24', cfgBoth, {}).tourId;
+    expect(dayBefore2028).toBe(resolveDay('2028-01-24', cfg2027, {}).tourId);
+    // insertionIndex: 0 means Tua Tết 2028 sits at start of cycle (before t0)
+    const seq2028 = [
+      '2028-01-25',
+      '2028-01-26',
+      '2028-01-27',
+      '2028-01-28',
+      '2028-01-29',
+      '2028-01-30',
+    ].map((d) => resolveDay(d, cfgBoth, {}).tourName);
+    expect(seq2028).toContain('Tua Tết');
+    // After 2028-01-30, no consecutive duplicate regular tours
+    const postSeq = ['2028-01-31', '2028-02-01', '2028-02-02', '2028-02-03'].map(
+      (d) => resolveDay(d, cfgBoth, {}).tourId,
+    );
+    expect(new Set(postSeq).size).toBe(4);
+  });
+
+  it('works with quarterly swap RotationVersion and preserves snapshots/overrides precedence', () => {
+    const swapped = version('2026-12-01');
+    const cfgWithSwap: RotationConfig = {
+      ...config,
+      versions: [swapped],
+      holidayPeriods: [makePeriod()],
+    };
+    expect(resolveDay('2027-02-07', cfgWithSwap, {}).tourName).toBe('Tua Tết');
+    // Snapshot and doctorOverrides still take precedence over holidayPeriods
+    expect(
+      resolveDay('2027-02-07', cfgWithSwap, {
+        scheduleSnapshots: { '2027-02-07': { doctors: ['Bs. Snapshot'] } },
+      }).doctors,
+    ).toEqual(['Bs. Snapshot']);
+    expect(
+      resolveDay('2027-02-07', cfgWithSwap, {
+        doctorOverrides: { '2027-02-07': ['Bs. Override'] },
+      }).doctors,
+    ).toEqual(['Bs. Override']);
+  });
+
+  it('validates overlaps, invalid dates, empty doctors, and frozen period immutability', () => {
+    const existing = [
+      makePeriod({ id: 'old', name: 'Lễ cũ', startDate: '2026-11-10', endDate: '2026-11-12' }),
+    ];
+    expect(() =>
+      validateHolidayPeriods(
+        [
+          makePeriod({
+            id: 'old',
+            name: 'Sửa lễ cũ',
+            startDate: '2026-11-10',
+            endDate: '2026-11-12',
+          }),
+        ],
+        existing,
+        '2026-12-01',
+      ),
+    ).toThrow('đóng băng');
+
+    expect(() => validateHolidayPeriods([], existing, '2026-12-01')).toThrow('đóng băng');
+
+    expect(() =>
+      validateHolidayPeriods([
+        makePeriod({ id: 'a', startDate: '2027-02-05', endDate: '2027-02-10' }),
+        makePeriod({ id: 'b', startDate: '2027-02-10', endDate: '2027-02-12' }),
+      ]),
+    ).toThrow('chồng lấn');
+
+    expect(() =>
+      validateHolidayPeriods([makePeriod({ startDate: '2027-02-10', endDate: '2027-02-05' })]),
+    ).toThrow('nhỏ hơn hoặc bằng');
+
+    expect(() => validateHolidayPeriods([makePeriod({ doctors: [] })])).toThrow('1 đến 6');
+  });
+
+  it('flags consecutive duty warnings in previewHolidayPeriod when a doctor from previous day is in Tua 5', () => {
+    // 2027-02-06 is t1 (Bs. Tuấn) and 2027-02-07 is Tua Tết
+    const period = makePeriod({ doctors: ['Bs. Tuấn', 'Bs. Tăng Cường'] });
+    const preview = previewHolidayPeriod(config, [period], period, {});
+    expect(
+      preview.warnings.some(
+        (w) =>
+          w.kind === 'consecutive' && w.date === '2027-02-07' && w.doctors.includes('Bs. Tuấn'),
+      ),
+    ).toBe(true);
   });
 });

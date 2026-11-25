@@ -4,6 +4,7 @@ import {
   DepartmentAssignments,
   Doctor,
   HolidayScheduleData,
+  HolidayTourPeriod,
   ScheduleSnapshotEntry,
   Tour,
   RotationConfig,
@@ -392,6 +393,55 @@ export const appendRotationVersion = async (
   ) {
     if (error) throwStorageError(error);
     throw new Error('Chưa xác nhận được phiên bản đã lưu. Hãy tải lại và xem lịch sử.');
+  }
+  return record;
+};
+
+export const saveHolidayPeriods = async (
+  periods: HolidayTourPeriod[],
+  expectedBase: string | null,
+): Promise<ScheduleStorageRecord<ScheduleBaseStorageData>> => {
+  if (!supabase) {
+    const current = (await fetchLocalJson<ScheduleBaseStorageData>(BASE_FILENAME)) ?? {};
+    const currentConfig: RotationConfig = current.rotationConfig ?? {
+      baseline: {
+        doctors: current.doctors ?? [],
+        tours: current.tours ?? [],
+        tourOrder: current.tourOrder ?? [],
+        rotationStartDate: current.rotationStartDate ?? null,
+        holidaySchedule: current.holidaySchedule ?? {
+          startDate: null,
+          endDate: null,
+          doctorOverrides: {},
+        },
+      },
+      versions: [],
+    };
+    const nextData: ScheduleBaseStorageData = {
+      ...current,
+      rotationConfig: {
+        ...currentConfig,
+        holidayPeriods: periods,
+      },
+      lastSaved: new Date().toISOString(),
+    };
+    await saveLocalJson(BASE_FILENAME, nextData);
+    return { data: nextData, updatedAt: null };
+  }
+
+  if (!editorEmail) throw new Error('Missing editor email');
+
+  const { error } = await supabase.rpc('save_holiday_periods_by_email', {
+    input_email: editorEmail,
+    input_periods: periods,
+    expected_updated_at: expectedBase,
+  });
+
+  const record = await loadBaseScheduleData();
+  const persisted = record.data?.rotationConfig?.holidayPeriods ?? [];
+  if (canonicalJson(persisted) !== canonicalJson(periods)) {
+    if (error) throwStorageError(error);
+    throw new Error('Chưa xác nhận được danh sách kỳ trực lễ đã lưu. Hãy tải lại trang.');
   }
   return record;
 };

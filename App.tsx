@@ -135,6 +135,14 @@ const App: React.FC = () => {
                 onSetHolidayInsertionIndex={scheduleData.handleSetHolidayInsertionIndex}
                 onUpdateHolidayDoctors={scheduleData.handleUpdateHolidayDoctors}
                 onResetHolidayDay={scheduleData.handleResetHolidayDay}
+                rotationConfig={scheduleData.rotationConfig}
+                holidayPeriods={scheduleData.holidayPeriods}
+                onSaveHolidayPeriods={scheduleData.handleSaveHolidayPeriods}
+                monthData={{
+                  tourOverrides: scheduleData.tourOverrides,
+                  doctorOverrides: scheduleData.doctorOverrides,
+                  scheduleSnapshots: scheduleData.scheduleSnapshots,
+                }}
                 canEdit={canWrite}
               />
             </Suspense>

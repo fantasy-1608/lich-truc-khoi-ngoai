@@ -8,6 +8,7 @@ import {
   DepartmentAssignments,
   ImportData,
   HolidayScheduleData,
+  HolidayTourPeriod,
   ScheduleSnapshotEntry,
   RotationConfig,
   RotationVersion,
@@ -22,6 +23,7 @@ import {
   earliestRotationDate,
   validateRoster,
   previewRotation,
+  validateHolidayPeriods,
 } from '../utils/rotation';
 import {
   ScheduleConflictError,
@@ -35,6 +37,7 @@ import {
   loadCachedBaseData,
   loadCachedMonthData,
   appendRotationVersion,
+  saveHolidayPeriods,
 } from '../services/scheduleStorage';
 
 // Helper to get date string in YYYY-MM-DD format using local time components
@@ -601,6 +604,30 @@ export const useScheduleData = (options: UseScheduleDataOptions = {}) => {
     [activeRotationConfig, ensureCanWrite, applyBaseData],
   );
 
+  const holidayPeriods = useMemo(
+    () => activeRotationConfig.holidayPeriods ?? [],
+    [activeRotationConfig],
+  );
+
+  const handleSaveHolidayPeriods = useCallback(
+    async (nextPeriods: HolidayTourPeriod[]) => {
+      if (!ensureCanWrite()) throw new Error('Hãy mở khóa chỉnh sửa trước khi lưu.');
+      if (baseModifiedRef.current || modifiedMonthsRef.current.size) {
+        throw new Error('Có dữ liệu đang chờ lưu. Hãy đợi vài giây rồi lưu lại.');
+      }
+      const normalized = validateHolidayPeriods(
+        nextPeriods,
+        holidayPeriods,
+        earliestRotationDate(),
+      );
+      const saved = await saveHolidayPeriods(normalized, baseUpdatedAtRef.current);
+      applyBaseData(saved.data);
+      baseUpdatedAtRef.current = saved.updatedAt;
+      onSaveSuccessRef.current?.();
+    },
+    [holidayPeriods, ensureCanWrite, applyBaseData],
+  );
+
   const isDateFrozen = useCallback((date: Date): boolean => isScheduleDateFrozen(date), []);
 
   const handleSwapTours = useCallback(
@@ -990,6 +1017,8 @@ export const useScheduleData = (options: UseScheduleDataOptions = {}) => {
     },
     rotationConfig: activeRotationConfig,
     handleApplyRotationVersion,
+    holidayPeriods,
+    handleSaveHolidayPeriods,
     doctors,
     tours,
     tourOrder,

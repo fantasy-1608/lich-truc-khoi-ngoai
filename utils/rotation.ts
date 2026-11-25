@@ -1,4 +1,10 @@
-import { RotationConfig, RotationRoster, RotationVersion, ScheduleSnapshotEntry } from '../types';
+import {
+  HolidayTourPeriod,
+  RotationConfig,
+  RotationRoster,
+  RotationVersion,
+  ScheduleSnapshotEntry,
+} from '../types';
 import { START_DATE } from '../constants';
 
 export const dateKey = (d: Date) =>
@@ -77,6 +83,145 @@ export function standardTour(key: string, roster: RotationRoster): string | unde
   ];
 }
 
+const normalizeHolidayPeriod = (period: HolidayTourPeriod): HolidayTourPeriod => {
+  const doctors = period.doctors.map((d) => d.trim()).filter(Boolean);
+  return {
+    ...period,
+    id: period.id.trim(),
+    name: period.name.trim(),
+    startDate: period.startDate.trim(),
+    endDate: period.endDate.trim(),
+    tourName: period.tourName.trim(),
+    doctors,
+    insertionIndex: Number(period.insertionIndex),
+  };
+};
+
+const holidayPeriodsMatch = (a: HolidayTourPeriod, b: HolidayTourPeriod): boolean =>
+  a.id === b.id &&
+  a.name === b.name &&
+  a.startDate === b.startDate &&
+  a.endDate === b.endDate &&
+  a.tourName === b.tourName &&
+  a.insertionIndex === b.insertionIndex &&
+  a.doctors.length === b.doctors.length &&
+  a.doctors.every((doc, index) => doc === b.doctors[index]);
+
+export function validateHolidayPeriods(
+  periods: HolidayTourPeriod[],
+  existingPeriods: HolidayTourPeriod[] = [],
+  minEditableDate?: string,
+): HolidayTourPeriod[] {
+  const normalizedList = periods.map(normalizeHolidayPeriod);
+  const seenIds = new Set<string>();
+
+  for (const period of normalizedList) {
+    if (!period.id) throw Error('Mã kỳ chèn tua không hợp lệ.');
+    if (seenIds.has(period.id)) throw Error('Mã kỳ chèn tua bị trùng.');
+    seenIds.add(period.id);
+
+    if (!period.name) throw Error('Vui lòng nhập tên kỳ Lễ / Tết.');
+    if (!period.tourName) throw Error('Vui lòng nhập tên tua mới (ví dụ: Tua Tết).');
+    if (!validDate(period.startDate) || !validDate(period.endDate))
+      throw Error('Ngày bắt đầu hoặc ngày kết thúc không hợp lệ.');
+    if (period.startDate > period.endDate)
+      throw Error('Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.');
+    if (
+      !Number.isInteger(period.insertionIndex) ||
+      period.insertionIndex < 0 ||
+      period.insertionIndex > 4
+    )
+      throw Error('Vị trí chèn tua phải nằm trong khoảng từ 0 đến 4.');
+    if (period.doctors.length < 1 || period.doctors.length > 6)
+      throw Error('Tua trực lễ phải có từ 1 đến 6 bác sĩ.');
+
+    const doctorKeys = period.doctors.map((d) => normalized(d));
+    if (new Set(doctorKeys).size !== doctorKeys.length)
+      throw Error('Danh sách bác sĩ trong tua lễ bị trùng tên.');
+  }
+
+  const sorted = [...normalizedList].sort((a, b) => a.startDate.localeCompare(b.startDate));
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i - 1].endDate >= sorted[i].startDate) {
+      throw Error(`Khoảng ngày của "${sorted[i - 1].name}" bị chồng lấn với "${sorted[i].name}".`);
+    }
+  }
+
+  if (minEditableDate) {
+    const frozenExisting = existingPeriods
+      .map(normalizeHolidayPeriod)
+      .filter((p) => p.startDate < minEditableDate);
+
+    for (const frozen of frozenExisting) {
+      const matched = sorted.find((p) => p.id === frozen.id);
+      if (!matched || !holidayPeriodsMatch(frozen, matched)) {
+        throw Error('Không thể sửa hoặc xóa kỳ lễ thuộc tháng đã đóng băng.');
+      }
+    }
+
+    for (const period of sorted) {
+      if (period.startDate < minEditableDate && !frozenExisting.some((f) => f.id === period.id)) {
+        throw Error('Ngày bắt đầu kỳ lễ phải từ tháng chưa đóng băng trở đi.');
+      }
+    }
+  }
+
+  return sorted;
+}
+
+export type ResolvedRotationSlot =
+  | { slot: number }
+  | { slot: -1; holidayPeriod: HolidayTourPeriod };
+
+export function resolveRotationSlot(
+  key: string,
+  config: RotationConfig,
+): ResolvedRotationSlot | undefined {
+  const baseOrder = config.baseline.tourOrder;
+  if (!baseOrder.length) return undefined;
+
+  const anchor =
+    config.baseline.rotationStartDate && key >= config.baseline.rotationStartDate
+      ? config.baseline.rotationStartDate
+      : dateKey(START_DATE);
+  if (dayNumber(key) < dayNumber(anchor)) return undefined;
+
+  const mod = (x: number, l: number) => ((x % l) + l) % l;
+  let curAnchorDay = dayNumber(anchor);
+  let curBaseSlot = 0;
+
+  const sorted = [...(config.holidayPeriods ?? [])].sort((a, b) =>
+    a.startDate.localeCompare(b.startDate),
+  );
+
+  for (const p of sorted) {
+    if (key < p.startDate) break;
+    const pStart = dayNumber(p.startDate);
+    const pEnd = dayNumber(p.endDate);
+    if (pStart < curAnchorDay) continue;
+
+    const slotAtStart = mod(curBaseSlot + (pStart - curAnchorDay), 4);
+    const prevSlot = mod(slotAtStart - 1, 4);
+    const ins = Math.max(0, Math.min(p.insertionIndex, 4));
+    const extended = [0, 1, 2, 3];
+    extended.splice(ins, 0, -1);
+
+    const ix = mod(extended.indexOf(prevSlot) + 1, 5);
+    if (key <= p.endDate) {
+      const val = extended[mod(ix + (dayNumber(key) - pStart), 5)];
+      return val === -1 ? { slot: -1, holidayPeriod: p } : { slot: val };
+    }
+
+    const duration = pEnd - pStart + 1;
+    let afterIdx = mod(ix + duration, 5);
+    if (extended[afterIdx] === -1) afterIdx = mod(afterIdx + 1, 5);
+    curBaseSlot = extended[afterIdx];
+    curAnchorDay = pEnd + 1;
+  }
+
+  return { slot: mod(curBaseSlot + (dayNumber(key) - curAnchorDay), 4) };
+}
+
 export interface RotationMonthData {
   scheduleSnapshots?: Record<string, ScheduleSnapshotEntry>;
   doctorOverrides?: Record<string, string[]>;
@@ -107,22 +252,53 @@ export function resolveDay(
       pinned: true,
       source: 'snapshot',
     };
-  const baselineId = standardTour(key, config.baseline);
-  const slot = baselineId ? config.baseline.tourOrder.indexOf(baselineId) : -1;
-  const id = data.tourOverrides?.[key] ?? (slot >= 0 ? roster.tourOrder[slot] : baselineId);
-  // Legacy ID overrides predate versions; bind their names to the captured baseline.
-  const assignedRoster = data.tourOverrides?.[key] ? config.baseline : roster;
-  const tour = assignedRoster.tours.find((t) => t.id === id);
+  if (data.tourOverrides?.[key]) {
+    const id = data.tourOverrides[key];
+    const tour = config.baseline.tours.find((t) => t.id === id);
+    const names =
+      tour?.doctorIds
+        .map((docId) => config.baseline.doctors.find((d) => d.id === docId)?.name)
+        .filter((n): n is string => !!n) ?? [];
+    return {
+      doctors: names,
+      tourId: id,
+      tourName: tour?.name ?? names[0],
+      pinned: true,
+      source: 'tour',
+    };
+  }
+  let id: string | undefined;
+  if (config.holidayPeriods?.length) {
+    const resolvedSlot = resolveRotationSlot(key, config);
+    if (!resolvedSlot) {
+      return { doctors: [], pinned: false, source: 'rotation' };
+    }
+    if ('holidayPeriod' in resolvedSlot) {
+      return {
+        doctors: resolvedSlot.holidayPeriod.doctors,
+        tourId: `holiday:${resolvedSlot.holidayPeriod.id}`,
+        tourName: resolvedSlot.holidayPeriod.tourName || resolvedSlot.holidayPeriod.doctors[0],
+        pinned: false,
+        source: 'rotation',
+      };
+    }
+    id = roster.tourOrder[resolvedSlot.slot];
+  } else {
+    const baselineId = standardTour(key, config.baseline);
+    const slot = baselineId ? config.baseline.tourOrder.indexOf(baselineId) : -1;
+    id = slot >= 0 ? roster.tourOrder[slot] : baselineId;
+  }
+  const tour = roster.tours.find((t) => t.id === id);
   const names =
     tour?.doctorIds
-      .map((id) => assignedRoster.doctors.find((d) => d.id === id)?.name)
+      .map((docId) => roster.doctors.find((d) => d.id === docId)?.name)
       .filter((n): n is string => !!n) ?? [];
   return {
     doctors: names,
     tourId: id,
     tourName: tour?.name ?? names[0],
-    pinned: !!data.tourOverrides?.[key],
-    source: data.tourOverrides?.[key] ? 'tour' : 'rotation',
+    pinned: false,
+    source: 'rotation',
   };
 }
 export function validateRoster(roster: RotationRoster) {
@@ -239,6 +415,67 @@ export function previewRotation(
       .filter((r) => r.date >= version.effectiveDate && r.after.pinned)
       .map((r) => r.date),
   };
+}
+
+export interface HolidayPeriodPreviewRow {
+  date: string;
+  phase: 'before' | 'during' | 'after';
+  before: ResolvedDay;
+  after: ResolvedDay;
+  isHolidayTour: boolean;
+}
+
+export interface HolidayPeriodPreview {
+  rows: HolidayPeriodPreviewRow[];
+  warnings: RotationWarning[];
+}
+
+export function previewHolidayPeriod(
+  config: RotationConfig,
+  candidatePeriods: HolidayTourPeriod[],
+  period: HolidayTourPeriod,
+  data: RotationMonthData,
+): HolidayPeriodPreview {
+  const nextConfig: RotationConfig = {
+    ...config,
+    holidayPeriods: candidatePeriods,
+  };
+  const scanStart = addDays(period.startDate, -3);
+  const scanEnd = addDays(period.endDate, 4);
+  const rows: HolidayPeriodPreviewRow[] = [];
+  const warnings: RotationWarning[] = [];
+  const warningEnd = addDays(period.endDate, 2);
+
+  for (let key = scanStart; key <= scanEnd; key = addDays(key, 1)) {
+    const before = resolveDay(key, config, data);
+    const after = resolveDay(key, nextConfig, data);
+    const phase = key < period.startDate ? 'before' : key <= period.endDate ? 'during' : 'after';
+    rows.push({
+      date: key,
+      phase,
+      before,
+      after,
+      isHolidayTour: after.tourId === `holiday:${period.id}`,
+    });
+
+    if (key >= period.startDate && key <= warningEnd) {
+      for (const diff of [1, 2] as const) {
+        const prior = addDays(key, -diff);
+        const priorAfter = resolveDay(prior, nextConfig, data);
+        const people = overlap(after.doctors, priorAfter.doctors);
+        if (people.length > 0) {
+          warnings.push({
+            date: key,
+            previousDate: prior,
+            kind: diff === 1 ? 'consecutive' : 'recovery',
+            doctors: people,
+          });
+        }
+      }
+    }
+  }
+
+  return { rows, warnings };
 }
 
 export const canonicalJson = (value: unknown): string =>
