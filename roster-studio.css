@@ -26,20 +26,20 @@
     caret-color: var(--roster-primary);
   }
   .dark .ui-redesign {
-    --roster-background: #0f1115;
-    --roster-surface: #171a20;
-    --roster-surface-subtle: #1f232b;
-    --roster-surface-cell: #171a20;
-    --roster-surface-inset: #12151a;
-    --roster-border: #3a414e;
-    --roster-text: #f3f5f8;
-    --roster-text-muted: #c9cfda;
-    --roster-text-subtle: #a7b0bf;
-    --roster-primary: #9db8ff;
-    --roster-primary-hover: #c3d3ff;
-    --roster-primary-soft: #25345c;
-    --roster-accent: #9db8ff;
-    --roster-accent-soft: #25345c;
+    --roster-background: #1f2430;
+    --roster-surface: #2a303d;
+    --roster-surface-subtle: #323949;
+    --roster-surface-cell: #2a303d;
+    --roster-surface-inset: #252b37;
+    --roster-border: #454e61;
+    --roster-text: #e3e7ef;
+    --roster-text-muted: #c3cad8;
+    --roster-text-subtle: #a9b2c4;
+    --roster-primary: #a9bff5;
+    --roster-primary-hover: #c8d6fa;
+    --roster-primary-soft: #3a4766;
+    --roster-accent: #a9bff5;
+    --roster-accent-soft: #3a4766;
     --studio-shadow: none;
     background: var(--roster-background) !important;
   }
@@ -1302,5 +1302,37 @@ html[data-theme-reveal]::view-transition-old(root) {
   .ui-redesign .schedule-compact section {
     border-color: var(--roster-border) !important;
     background: var(--roster-surface) !important;
+  }
+}
+
+/* Nền tối dịu: tránh mảng trắng gắt trên nền xám xanh. */
+@layer components {
+  .dark .ui-redesign .brand-mark,
+  .dark .ui-redesign .studio-tab-pill {
+    background: var(--roster-primary-soft);
+    color: var(--roster-text);
+  }
+  .dark .ui-redesign .roster-primary-tab[aria-selected='true'] {
+    color: var(--roster-text) !important;
+  }
+  .dark .ui-redesign .weekday-row {
+    border-bottom-color: var(--roster-border);
+  }
+  .dark .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua '] > div {
+    border-bottom-color: #7f8cab !important;
+  }
+}
+@layer components {
+  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-saturday='true'] {
+    background: #2a3346 !important;
+  }
+  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-sunday='true'] {
+    background: #33303d !important;
+  }
+  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-current-month='false'] {
+    background: #252b37 !important;
+  }
+  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-doctor-active='true'] {
+    background: var(--roster-primary-soft) !important;
   }
 }
