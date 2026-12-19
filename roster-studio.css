@@ -1336,3 +1336,48 @@ html[data-theme-reveal]::view-transition-old(root) {
     background: var(--roster-primary-soft) !important;
   }
 }
+
+/* Tab Hoạt động khoa: rê chuột chỉ tô tên trùng, không làm mờ cả tháng.
+   Làm mờ + pointer-events:none khiến trang chớp liên tục khi chuột lướt qua các tên. */
+@layer components {
+  .ui-redesign [id^='department-day-'],
+  .ui-redesign [id^='department-day-'] .cursor-pointer {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transition: none !important;
+  }
+  .dark .ui-redesign [id^='department-day-'] {
+    background: var(--roster-surface) !important;
+    border-color: var(--roster-border) !important;
+  }
+  .dark .ui-redesign [id^='department-day-'][class*='bg-indigo-900'] {
+    background: #2a3346 !important;
+  }
+  .dark .ui-redesign [id^='department-day-'][class*='bg-slate-900/50'] {
+    background: var(--roster-surface-inset) !important;
+  }
+  .dark .ui-redesign [id^='department-day-'] [class*='bg-slate-900/40'] {
+    background: var(--roster-surface-subtle) !important;
+    border-color: transparent !important;
+  }
+}
+@layer components {
+  .ui-redesign [id^='department-day-'] {
+    min-width: 0;
+  }
+  .ui-redesign [id^='department-day-'] span.cursor-pointer {
+    white-space: normal !important;
+    text-overflow: clip !important;
+  }
+}
+@layer components {
+  /* Ô tên trong Ứng trực/PKĐK/PKDV giữ nguyên viền, nền khi rê chuột để không xê dịch. */
+  .ui-redesign [id^='department-day-'] .group span.cursor-pointer {
+    border-width: 1px !important;
+    border-style: solid !important;
+  }
+  .ui-redesign [id^='department-day-'] .group span.cursor-pointer.opacity-20 {
+    border-color: color-mix(in srgb, var(--roster-border) 80%, transparent) !important;
+    background: color-mix(in srgb, var(--roster-text) 7%, transparent) !important;
+  }
+}
