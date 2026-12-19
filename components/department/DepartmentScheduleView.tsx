@@ -29,6 +29,7 @@ interface DepartmentScheduleViewProps {
   getDoctorsForDate: (date: Date) => string[] | undefined;
   getTourNameForDate?: (date: Date) => string | undefined;
   tourColors?: Record<string, number>;
+  canEdit?: boolean;
   holidaySchedule?: HolidayScheduleData;
 }
 
@@ -48,6 +49,7 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
     getDoctorsForDate,
     getTourNameForDate,
     tourColors,
+    canEdit,
   } = props;
 
   // Helper to check if a date is within holiday period
@@ -241,6 +243,7 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
                   onOpenEditor={handleOpenEditor}
                   isHoliday={isHolidayDate(day.date)}
                   viewMode="card"
+                  canEdit={canEdit}
                   hoveredDoctor={hoveredDoctor}
                   onHoverDoctor={setHoveredDoctor}
                   tourName={getTourNameForDate?.(day.date)}

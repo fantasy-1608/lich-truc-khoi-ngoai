@@ -116,6 +116,7 @@ interface DepartmentDayCellProps {
   onHoverDoctor?: (doctorName: string | null) => void;
   tourName?: string;
   tourColor?: number;
+  canEdit?: boolean;
 }
 
 const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
@@ -131,6 +132,7 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
   onHoverDoctor = () => {},
   tourName,
   tourColor,
+  canEdit = true,
 }) => {
   const isBeforeStartDate = day.date.getTime() < START_DATE.getTime();
 
@@ -369,23 +371,24 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
             </div>
           )}
 
-          {/* Hoạt động khoa roles inside the day card */}
+          {/* Hoạt động khoa: nhãn nằm trên, tên nằm dưới dùng trọn bề ngang ô */}
           {day.isCurrentMonth && !isBeforeStartDate && !day.isWeekend && (
             <div className="space-y-1">
               {roleInfo.map(({ role, label, theme }) => {
                 const docs = assignments?.[role] || [];
+                // Người chỉ xem không cần thấy việc chưa phân công
+                if (!canEdit && docs.length === 0) return null;
                 return (
-                  <div
-                    key={role}
-                    className={`group relative flex items-start gap-1 rounded-md border px-1 py-0.5 ${theme.bg} ${theme.border} transition-all-app`}
-                  >
-                    <span className="flex w-[3.75rem] shrink-0 whitespace-nowrap items-center gap-1 pt-0.5 text-[11px] font-extrabold text-slate-600 dark:text-slate-300">
+                  <div key={role} className="group relative">
+                    <div className="flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${theme.dot}`} />
                       {label}
-                    </span>
-                    <div className="flex min-h-[1.25rem] min-w-0 flex-1 flex-wrap gap-1">
+                    </div>
+                    <div
+                      className={`flex min-h-[1.5rem] flex-wrap items-center gap-x-1 rounded-md border px-1 py-0.5 text-xs ${theme.bg} ${theme.border} ${theme.text}`}
+                    >
                       {docs.length > 0 ? (
-                        docs.map((doc) => {
+                        docs.map((doc, docIndex) => {
                           const isDocOnCall = onCallDoctors?.some(
                             (d) => d.trim().toLowerCase() === doc.trim().toLowerCase(),
                           );
@@ -395,22 +398,25 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
                               onClick={(e) => onOpenEditor(e, day.date, role)}
                               onMouseEnter={() => onHoverDoctor(doc)}
                               onMouseLeave={() => onHoverDoctor(null)}
-                              className={`font-semibold px-1 py-0.5 rounded text-xs cursor-pointer transition-all duration-200 truncate ${
+                              className={`whitespace-nowrap rounded px-0.5 font-semibold cursor-pointer transition-all duration-200 ${
                                 isDocOnCall ? 'ring-1 ring-rose-500 font-bold' : ''
-                              } ${getDoctorHighlightClass(doc, theme.pill)}`}
+                              } ${getDoctorHighlightClass(doc, 'hover:underline')}`}
                               title={isDocOnCall ? `${doc} (Trùng trực chính hôm nay)` : doc}
                             >
                               {doc}
                               {isDocOnCall && (
-                                <span className="ml-1 text-rose-500 font-bold text-[10px]">⚠️</span>
+                                <span className="ml-0.5 text-[10px] font-bold text-rose-500">
+                                  ⚠️
+                                </span>
                               )}
+                              {docIndex < docs.length - 1 ? ',' : ''}
                             </span>
                           );
                         })
                       ) : (
                         <span
                           onClick={(e) => onOpenEditor(e, day.date, role)}
-                          className="text-slate-400 dark:text-slate-500 italic text-xs cursor-pointer hover:underline"
+                          className="cursor-pointer italic text-slate-400 hover:underline dark:text-slate-500"
                         >
                           Chưa có
                         </span>
@@ -418,7 +424,7 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
                     </div>
                     <button
                       onClick={(e) => onOpenEditor(e, day.date, role)}
-                      className="absolute right-0.5 top-0.5 rounded bg-white p-0.5 transition-opacity hover:bg-slate-200 focus:opacity-100 dark:bg-slate-800 dark:hover:bg-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
+                      className="absolute right-0 top-0 rounded p-0.5 transition-opacity hover:bg-slate-200 focus:opacity-100 dark:hover:bg-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
                       aria-label={`Thêm bác sĩ ${label}`}
                     >
                       <PlusIcon className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />

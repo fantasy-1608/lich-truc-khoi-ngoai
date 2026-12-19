@@ -1395,6 +1395,7 @@ html[data-theme-reveal]::view-transition-old(root) {
   .ui-redesign [id^='department-day-'] .group span.cursor-pointer {
     border-width: 1px !important;
     border-style: solid !important;
+    border-color: transparent;
   }
   .ui-redesign [id^='department-day-'] .group span.cursor-pointer.opacity-20 {
     border-color: color-mix(in srgb, var(--roster-border) 80%, transparent) !important;
@@ -1564,5 +1565,12 @@ html[data-theme-reveal]::view-transition-old(root) {
   .ui-redesign .weekday-row {
     border-bottom-color: var(--roster-primary);
     background: var(--roster-primary-soft);
+  }
+}
+
+/* Ô ngày tab Hoạt động khoa cao vừa đủ nội dung, không chừa khoảng trống dưới. */
+@layer components {
+  .ui-redesign .department-week > div {
+    min-height: 9rem !important;
   }
 }

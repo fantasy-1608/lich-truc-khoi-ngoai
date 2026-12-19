@@ -118,6 +118,7 @@ const App: React.FC = () => {
                 getDoctorsForDate={scheduleData.getDoctorsForDate}
                 getTourNameForDate={scheduleData.getTourNameForDate}
                 tourColors={buildTourColors(scheduleData.toursById, scheduleData.doctorsById)}
+                canEdit={canWrite}
                 showPkdv={scheduleData.showPkdv}
                 departmentAssignments={scheduleData.departmentAssignments}
                 onUpdateDepartmentAssignments={scheduleData.handleUpdateDepartmentAssignments}

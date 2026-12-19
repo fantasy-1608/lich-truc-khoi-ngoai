@@ -25,6 +25,21 @@ describe('gọn giao diện xem', () => {
     expect(screen.queryByText('T7/CN')).not.toBeInTheDocument();
   });
 
+  it('ẩn việc chưa phân công với người chỉ xem, người sửa vẫn thấy chỗ để thêm', () => {
+    const props = {
+      day: { date: new Date(2026, 11, 18), isCurrentMonth: true, isToday: false, isWeekend: false },
+      assignments: { ungTruc: ['Bs. Một'] },
+      onCallDoctors: undefined,
+      showPkdv: true,
+      onOpenEditor: vi.fn(),
+    };
+    const { rerender } = render(<DepartmentDayCell {...props} canEdit={false} />);
+    expect(screen.getByText('Ứng trực')).toBeInTheDocument();
+    expect(screen.queryByText('PKDV')).not.toBeInTheDocument();
+    rerender(<DepartmentDayCell {...props} canEdit />);
+    expect(screen.getByText('PKDV')).toBeInTheDocument();
+  });
+
   it('không hiện khung yêu cầu cho người chỉ xem', () => {
     const { container } = render(
       <ShiftRequestsPanel
