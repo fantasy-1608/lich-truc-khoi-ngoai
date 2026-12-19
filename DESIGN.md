@@ -113,6 +113,8 @@ components:
 
 **Cập nhật 20/12/2026 — "Bảng trực gọn, rõ"** (người dùng chọn). Phẳng, kẻ ô, chữ đậm, không đổ bóng, không nghiêng logo; góc 5–10px (thay khung 20px / panel 16px bên dưới); tab chọn nền mực đậm; tên tua là tiêu đề gạch chân trong ô ngày và luôn hiện đủ; cảnh báo xuống dòng, không che tên bác sĩ. Mục này ưu tiên hơn mô tả cũ về màu, bóng và bo góc. Mã nằm ở cuối `roster-studio.css`.
 
+**Bổ sung 20/12/2026 — xem nhanh hơn:** mọi thiết bị mở tháng hiện tại; "Ca của tôi" nằm trên thanh tháng; cột bên chỉ hiện khi đã chọn tên hoặc đang tìm; Hoạt động khoa thu kíp trực thành "Tua Bs. …" (bấm để xem đủ tên); nút trên điện thoại tối thiểu 44px; người chỉ xem không thấy khung yêu cầu chờ xử lý.
+
 Thiết kế lịch cá nhân có biểu cảm, ưu tiên xem nhanh toàn tháng và ca của mình. Brief mới ngày 24/10/2026 thay thế hướng quiet clinical cũ: đây là sản phẩm lịch, không áp dụng giới hạn thẩm mỹ của HIS. Các tên tab, nội dung thực và hành vi phân công được giữ nguyên.
 
 ## Colors

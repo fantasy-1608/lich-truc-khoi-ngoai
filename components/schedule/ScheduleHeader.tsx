@@ -27,6 +27,7 @@ interface ScheduleHeaderProps {
   myDoctorName?: string | null;
   onOpenMySchedule?: () => void;
   onOpenSafetyChecker?: () => void;
+  personalStrip?: React.ReactNode;
 }
 
 const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
@@ -48,6 +49,7 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
   myDoctorName,
   onOpenMySchedule,
   onOpenSafetyChecker,
+  personalStrip,
 }) => {
   const [isExporting, setIsExporting] = useState(false);
   const [exportResult, setExportResult] = useState<'idle' | 'success' | 'error'>('idle');
@@ -297,6 +299,7 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
           )}
         </button>
       </div>
+      {personalStrip}
       {exportResult === 'error' && (
         <p className="pdf-export-feedback" role="alert">
           Chưa tạo được PDF. Hãy thử lại bằng nút xuất lịch.

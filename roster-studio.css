@@ -1131,14 +1131,16 @@ html[data-theme-reveal]::view-transition-old(root) {
     border: 1px solid var(--roster-border) !important;
     border-radius: 8px !important;
   }
-  .ui-redesign :is(.command-icon, .app-icon-button, .edit-mode-button, .today-button, .palette-trigger) {
+  .ui-redesign
+    :is(.command-icon, .app-icon-button, .edit-mode-button, .today-button, .palette-trigger) {
     border: 1px solid var(--roster-border) !important;
     border-radius: 6px !important;
     background: var(--roster-surface) !important;
     color: var(--roster-text) !important;
     min-height: 36px;
   }
-  .ui-redesign :is(.command-icon, .app-icon-button, .edit-mode-button, .today-button, .palette-trigger):hover {
+  .ui-redesign
+    :is(.command-icon, .app-icon-button, .edit-mode-button, .today-button, .palette-trigger):hover {
     border-color: var(--roster-text) !important;
     transform: none;
   }
@@ -1216,7 +1218,11 @@ html[data-theme-reveal]::view-transition-old(root) {
   .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua ']:hover > div {
     background: var(--roster-primary-soft) !important;
   }
-  .ui-redesign .calendar-month-grid > [role='gridcell'][aria-selected='true'] [aria-label^='Tua '] > div {
+  .ui-redesign
+    .calendar-month-grid
+    > [role='gridcell'][aria-selected='true']
+    [aria-label^='Tua ']
+    > div {
     background: var(--roster-primary) !important;
     color: var(--roster-surface) !important;
   }
@@ -1234,7 +1240,12 @@ html[data-theme-reveal]::view-transition-old(root) {
     flex-wrap: wrap !important;
     row-gap: 2px !important;
   }
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'] > span:last-child > span:first-child {
+  .ui-redesign
+    .calendar-month-grid
+    [role='list']
+    > [role='button']
+    > span:last-child
+    > span:first-child {
     flex: 1 0 100% !important;
     overflow: visible !important;
     white-space: normal !important;
@@ -1250,8 +1261,17 @@ html[data-theme-reveal]::view-transition-old(root) {
     background: var(--roster-primary) !important;
   }
   .ui-redesign .calendar-month-grid [role='list'] > [role='button'][data-doctor-focused='true'],
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'][data-doctor-focused='true'] > span,
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'][data-doctor-focused='true'] > span:last-child > span:first-child {
+  .ui-redesign
+    .calendar-month-grid
+    [role='list']
+    > [role='button'][data-doctor-focused='true']
+    > span,
+  .ui-redesign
+    .calendar-month-grid
+    [role='list']
+    > [role='button'][data-doctor-focused='true']
+    > span:last-child
+    > span:first-child {
     color: var(--roster-surface) !important;
   }
   @container (max-width: 130px) {
@@ -1379,5 +1399,102 @@ html[data-theme-reveal]::view-transition-old(root) {
   .ui-redesign [id^='department-day-'] .group span.cursor-pointer.opacity-20 {
     border-color: color-mix(in srgb, var(--roster-border) 80%, transparent) !important;
     background: color-mix(in srgb, var(--roster-text) 7%, transparent) !important;
+  }
+}
+
+/* 20/12/2026: xem nhanh hơn (ô ngày gọn, "Ca của tôi" trên thanh tháng, nút điện thoại to). */
+@layer components {
+  .ui-redesign .schedule-workspace[data-inspector='false'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 720px) {
+    .ui-redesign .schedule-command-bar > .personal-shift-strip {
+      flex: 0 1 auto;
+      margin: 0 0 0 auto;
+      padding: 0;
+      gap: 0.5rem;
+      border: 0;
+      background: transparent;
+    }
+    .ui-redesign .schedule-command-bar .personal-summary.is-empty-hint,
+    .ui-redesign .schedule-command-bar .personal-summary:not(.is-empty-hint) > span,
+    .ui-redesign
+      .schedule-command-bar
+      .personal-shift-strip[data-has-selection='false']
+      .personal-spotlight {
+      display: none !important;
+    }
+    .ui-redesign .schedule-command-bar .personal-actions {
+      margin: 0;
+    }
+    .ui-redesign .schedule-command-bar .next-shift-link {
+      min-height: 34px;
+    }
+
+    .ui-redesign .calendar-month-grid > [role='gridcell'] {
+      padding: 0.25rem 0.35rem !important;
+    }
+    .ui-redesign .calendar-month-grid .day-head {
+      margin-bottom: 0 !important;
+    }
+    .ui-redesign .calendar-month-grid .day-head :is(button, span) {
+      height: 1.4rem !important;
+      min-height: 0 !important;
+    }
+    .ui-redesign .calendar-month-grid .day-head > div {
+      min-height: 0 !important;
+    }
+    .ui-redesign .calendar-month-grid .day-body > * {
+      margin-block: 0 !important;
+    }
+    .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua '] > div {
+      padding-block: 0 !important;
+      line-height: 1.4rem !important;
+    }
+    .ui-redesign .calendar-month-grid [role='list'] > * {
+      margin-block: 0 !important;
+    }
+    .ui-redesign .calendar-month-grid [role='list'] > [role='button'] {
+      padding-block: 1px !important;
+      font-size: 0.8125rem !important;
+      line-height: 1.25rem !important;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .ui-redesign .schedule-command-bar > .personal-shift-strip {
+      flex: 1 0 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .ui-redesign :is(.command-icon, .app-icon-button, .edit-mode-button, .today-button),
+    .ui-redesign .department-command-bar :is(.command-icon, .today-button),
+    .ui-redesign .department-command-bar .command-actions .command-icon {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .ui-redesign .app-brand,
+    .ui-redesign .doctor-search,
+    .ui-redesign .personal-identity select,
+    .ui-redesign :is(.personal-spotlight, .personal-detail),
+    .ui-redesign .next-shift-link,
+    .ui-redesign .schedule-compact [role='tab'] {
+      min-height: 44px;
+    }
+    .ui-redesign
+      .schedule-compact
+      :is([aria-label^='Gửi yêu cầu'], [aria-label^='Thêm bác sĩ'], .reset-override-button) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .ui-redesign .department-command-bar {
+      flex-wrap: wrap;
+    }
+    .ui-redesign .department-command-bar .command-actions {
+      margin-left: auto;
+    }
   }
 }

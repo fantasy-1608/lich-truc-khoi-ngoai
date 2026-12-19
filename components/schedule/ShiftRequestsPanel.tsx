@@ -69,9 +69,6 @@ const ShiftRequestsPanel: React.FC<ShiftRequestsPanelProps> = ({
   }, [filter, requests]);
 
   const visibleCount = filteredRequests.length;
-  const pendingCount = requests.filter(
-    (request) => request.status === 'pending' || request.status === 'in_review',
-  ).length;
 
   const handleUpdate = async (request: ShiftRequest, status: ShiftRequestStatus) => {
     setUpdatingId(request.id);
@@ -82,25 +79,7 @@ const ShiftRequestsPanel: React.FC<ShiftRequestsPanelProps> = ({
     }
   };
 
-  if (!canManage) {
-    return (
-      <div className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h3 className="font-semibold text-slate-800 dark:text-slate-100">Yêu cầu chờ xử lý</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Mở khóa chỉnh sửa để xem và đánh giá yêu cầu đổi/nghỉ trực.
-            </p>
-          </div>
-          {pendingCount > 0 && (
-            <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-sm font-semibold">
-              {pendingCount}
-            </span>
-          )}
-        </div>
-      </div>
-    );
-  }
+  if (!canManage) return null;
 
   return (
     <div className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 p-4 sm:p-5">

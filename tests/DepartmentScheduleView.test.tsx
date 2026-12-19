@@ -1,11 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import DepartmentScheduleView from '../components/department/DepartmentScheduleView';
-import {
-  getCurrentMonthDate,
-  getInitialScheduleMonthDate,
-  getNextMonthDate,
-} from '../utils/date';
+import { getCurrentMonthDate } from '../utils/date';
 
 const originalInnerWidth = window.innerWidth;
 
@@ -46,13 +42,8 @@ describe('DepartmentScheduleView', () => {
     );
   });
 
-  it('defaults to the current month on mobile viewports and next month on desktop viewports', async () => {
+  it('opens the current month on both desktop and mobile', async () => {
     const currentMonth = getCurrentMonthDate();
-    const nextMonth = getNextMonthDate();
-
-    expect(getInitialScheduleMonthDate(true).getTime()).toBe(currentMonth.getTime());
-    expect(getInitialScheduleMonthDate(false).getTime()).toBe(nextMonth.getTime());
-
     Object.defineProperty(window, 'innerWidth', {
       configurable: true,
       writable: true,
@@ -97,8 +88,8 @@ describe('DepartmentScheduleView', () => {
 
     await waitFor(() => expect(desktopViewDateChange).toHaveBeenCalledTimes(1));
     const desktopInitialMonth = desktopViewDateChange.mock.calls[0][0] as Date;
-    expect(desktopInitialMonth.getFullYear()).toBe(nextMonth.getFullYear());
-    expect(desktopInitialMonth.getMonth()).toBe(nextMonth.getMonth());
+    expect(desktopInitialMonth.getFullYear()).toBe(currentMonth.getFullYear());
+    expect(desktopInitialMonth.getMonth()).toBe(currentMonth.getMonth());
     expect(desktopInitialMonth.getDate()).toBe(1);
   });
 });

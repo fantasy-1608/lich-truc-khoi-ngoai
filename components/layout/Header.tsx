@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from '../../types';
 import { GearIcon } from '../icons/GearIcon';
 import { CalendarIcon } from '../icons/CalendarIcon';
+import { GiftIcon } from '../icons/GiftIcon';
 import { LockIcon } from '../icons/LockIcon';
 import { UnlockIcon } from '../icons/UnlockIcon';
 import ThemeToggle from '../common/ThemeToggle';
@@ -219,7 +220,11 @@ const Header: React.FC<HeaderProps> = ({
                 aria-label={tab.ariaLabel}
                 className="mobile-bottom-tab"
               >
-                <CalendarIcon className="h-5 w-5" />
+                {tab.id === View.HOLIDAY_SCHEDULE ? (
+                  <GiftIcon className="h-5 w-5" />
+                ) : (
+                  <CalendarIcon className="h-5 w-5" />
+                )}
                 <span>{tab.shortLabel}</span>
               </button>
             );

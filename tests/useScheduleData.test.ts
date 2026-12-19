@@ -61,8 +61,8 @@ describe('useScheduleData', () => {
 
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
     await waitFor(() => {
-      expect(loadMonthScheduleData).toHaveBeenCalledWith('schedule_2026_09.json');
       expect(loadMonthScheduleData).toHaveBeenCalledWith('schedule_2026_08.json');
+      expect(loadMonthScheduleData).toHaveBeenCalledWith('schedule_2026_07.json');
     });
   });
 
@@ -74,6 +74,7 @@ describe('useScheduleData', () => {
       { initialProps: { canWrite: true } },
     );
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
+    act(() => result.current.handleSetViewDate(new Date(2026, 11, 1)));
     await waitFor(() =>
       expect(loadMonthScheduleData).toHaveBeenCalledWith('schedule_2026_12.json'),
     );

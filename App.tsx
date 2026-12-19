@@ -115,6 +115,7 @@ const App: React.FC = () => {
               <DepartmentScheduleView
                 allDoctors={scheduleData.availableDoctors}
                 getDoctorsForDate={scheduleData.getDoctorsForDate}
+                getTourNameForDate={scheduleData.getTourNameForDate}
                 showPkdv={scheduleData.showPkdv}
                 departmentAssignments={scheduleData.departmentAssignments}
                 onUpdateDepartmentAssignments={scheduleData.handleUpdateDepartmentAssignments}

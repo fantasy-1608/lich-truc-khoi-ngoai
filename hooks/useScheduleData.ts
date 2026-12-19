@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { getNextMonthDate } from '../utils/date';
+import { getCurrentMonthDate } from '../utils/date';
 import { isScheduleDateFrozen } from '../utils/scheduleEditing';
 import {
   Doctor,
@@ -136,7 +136,7 @@ export const useScheduleData = (options: UseScheduleDataOptions = {}) => {
   );
   const [rotationConfig, setRotationConfig] = useState<RotationConfig | undefined>();
   const [isLoaded, setIsLoaded] = useState(false);
-  const [currentViewDate, setCurrentViewDate] = useState<Date>(getNextMonthDate());
+  const [currentViewDate, setCurrentViewDate] = useState<Date>(getCurrentMonthDate());
   const loadedMonthsRef = useRef<Set<string>>(new Set());
   const modifiedMonthsRef = useRef<Set<string>>(new Set()); // Track months that need saving
   const baseModifiedRef = useRef(false);

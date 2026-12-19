@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
-import { getCurrentMonthDate, getInitialScheduleMonthDate } from '../../utils/date';
+import { getCurrentMonthDate } from '../../utils/date';
 import { START_DATE } from '../../constants';
 import { Doctor, DepartmentRole, DepartmentAssignments, HolidayScheduleData } from '../../types';
 import { useDepartmentCalendarGrid } from '../../hooks/useDepartmentCalendarGrid';
@@ -27,6 +27,7 @@ interface DepartmentScheduleViewProps {
   onUpdateDepartmentAssignments: (date: Date, role: DepartmentRole, doctors: string[]) => void;
   onViewDateChange: (date: Date) => void;
   getDoctorsForDate: (date: Date) => string[] | undefined;
+  getTourNameForDate?: (date: Date) => string | undefined;
   holidaySchedule?: HolidayScheduleData;
 }
 
@@ -44,6 +45,7 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
     onUpdateDepartmentAssignments,
     onViewDateChange,
     getDoctorsForDate,
+    getTourNameForDate,
   } = props;
 
   // Helper to check if a date is within holiday period
@@ -59,7 +61,7 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
     return check >= start && check <= end;
   };
 
-  const [currentDate, setCurrentDate] = useState(() => getInitialScheduleMonthDate());
+  const [currentDate, setCurrentDate] = useState(getCurrentMonthDate);
   const [editing, setEditing] = useState<EditingState | null>(null);
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
   const [isICSModalOpen, setIsICSModalOpen] = useState(false);
@@ -239,6 +241,7 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
                   viewMode="card"
                   hoveredDoctor={hoveredDoctor}
                   onHoverDoctor={setHoveredDoctor}
+                  tourName={getTourNameForDate?.(day.date)}
                 />
               ))}
             </div>

@@ -352,7 +352,7 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
           🎊 Lễ
         </span>
       )}
-      <div className="flex items-start justify-between gap-1 mb-2">
+      <div className="day-head flex items-start justify-between gap-1 mb-2">
         {day.isCurrentMonth && !isBeforeStartDate && day.doctors ? (
           <div className={`flex min-h-7 items-center gap-1 ${hasTopBadge ? 'ml-8' : ''}`}>
             {showAddDoctorShortcut && (
@@ -437,11 +437,11 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
         </span>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="day-body space-y-1.5">
         {day.isCurrentMonth && !isBeforeStartDate && day.doctors ? (
           <>
             <div
-              className="group/tour cursor-pointer my-1.5 flex justify-center"
+              className="day-tour group/tour cursor-pointer my-1.5 flex justify-center"
               onClick={(e) => {
                 e.stopPropagation();
                 onTourClick(day);

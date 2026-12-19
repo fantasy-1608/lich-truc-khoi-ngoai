@@ -3,6 +3,7 @@ import { HolidayScheduleData, HolidayTourPeriod, Doctor, Tour, RotationConfig } 
 import { useHolidayCalendarGrid } from '../../hooks/useHolidayCalendarGrid';
 import { RefreshIcon } from '../icons/RefreshIcon';
 import { XIcon } from '../icons/XIcon';
+import { CalendarIcon } from '../icons/CalendarIcon';
 import { DownloadIcon } from '../icons/DownloadIcon';
 import { exportHolidayToPDF } from '../../utils/export';
 import {
@@ -370,8 +371,7 @@ const HolidayScheduleView: React.FC<HolidayScheduleViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <span>🎊</span>
-            <span>Lịch Trực Lễ Tết (Chèn Tua 5)</span>
+            <span>Lịch Trực Lễ Tết</span>
           </h2>
           {effectiveGridSchedule.startDate && effectiveGridSchedule.endDate ? (
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -384,7 +384,7 @@ const HolidayScheduleView: React.FC<HolidayScheduleViewProps> = ({
             </p>
           ) : (
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Chèn tạm 1 tua mới hoàn toàn cho kỳ Lễ / Tết; hết kỳ tự động nối tiếp vòng xoay 4 tua
+              Mỗi kỳ Lễ / Tết có thêm một tua trực riêng. Hết kỳ, bốn tua xoay tiếp như thường.
             </p>
           )}
         </div>
@@ -410,7 +410,7 @@ const HolidayScheduleView: React.FC<HolidayScheduleViewProps> = ({
 
       {!canEdit && (
         <p className="mb-4 rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
-          Đang ở chế độ chỉ xem. Mở khóa chỉnh sửa để thêm, sửa hoặc xóa kỳ chèn tua lễ.
+          Bạn đang ở chế độ chỉ xem. Muốn thêm hoặc sửa kỳ Lễ / Tết, hãy mở khóa chỉnh sửa.
         </p>
       )}
 
@@ -948,12 +948,16 @@ const HolidayScheduleView: React.FC<HolidayScheduleViewProps> = ({
         </div>
       ) : (
         <div className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-800/50 dark:to-slate-900/50 rounded-2xl p-12 text-center border-2 border-dashed border-slate-200 dark:border-slate-700">
-          <div className="text-5xl mb-3">📅</div>
+          <CalendarIcon className="mx-auto mb-3 h-10 w-10 text-slate-400" />
           <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            Chưa có lịch trực lễ tết được chọn
+            {sortedPeriods.length > 0 ? 'Chưa chọn kỳ Lễ / Tết' : 'Chưa có kỳ Lễ / Tết nào'}
           </h3>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Hãy thêm kỳ Lễ / Tết ở trên hoặc bấm vào một kỳ đã lưu để xem chi tiết từng ngày
+            {sortedPeriods.length > 0
+              ? 'Bấm vào một kỳ đã lưu để xem chi tiết từng ngày'
+              : canEdit
+                ? 'Bấm “Thêm kỳ Lễ / Tết mới” để bắt đầu'
+                : 'Lịch sẽ hiện ở đây sau khi người quản lý thêm kỳ Lễ / Tết'}
           </p>
         </div>
       )}

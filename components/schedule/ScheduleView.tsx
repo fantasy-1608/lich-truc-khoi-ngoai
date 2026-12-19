@@ -1,9 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  getCurrentMonthDate,
-  getInitialScheduleMonthDate,
-  isCompactScheduleViewport,
-} from '../../utils/date';
+import { getCurrentMonthDate } from '../../utils/date';
 import {
   Tour,
   SelectedDoctor,
@@ -162,10 +158,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     return check >= start && check <= end;
   };
 
-  const [currentDate, setCurrentDate] = useState(() =>
-    getInitialScheduleMonthDate(isMobilePortrait || isCompactScheduleViewport()),
-  );
-  const hasUserNavigatedMonthRef = useRef(false);
+  const [currentDate, setCurrentDate] = useState(getCurrentMonthDate);
   const [selectedDoctor, setSelectedDoctor] = useState<SelectedDoctor | null>(null);
   const [selectedTourDate, setSelectedTourDate] = useState<Date | null>(null);
   const [resetPopover, setResetPopover] = useState<ResetPopoverState | null>(null);
@@ -221,23 +214,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     onViewDateChange?.(currentDate);
   }, [currentDate, onViewDateChange]);
 
-  useEffect(() => {
-    if (!(isCompactSchedule || isMobilePortrait) || hasUserNavigatedMonthRef.current) return;
-
-    const currentMonth = getCurrentMonthDate();
-    if (
-      currentDate.getFullYear() !== currentMonth.getFullYear() ||
-      currentDate.getMonth() !== currentMonth.getMonth()
-    ) {
-      setCurrentDate(currentMonth);
-      setSelectedMobileWeekId('');
-      setSelectedMobileDayString('');
-      onViewDateChange?.(currentMonth);
-    }
-  }, [isCompactSchedule, isMobilePortrait, currentDate, onViewDateChange]);
-
   const handlePrevMonth = () => {
-    hasUserNavigatedMonthRef.current = true;
     setSlideDirection('right');
     const newDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
     setCurrentDate(newDate);
@@ -245,7 +222,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
   };
 
   const handleNextMonth = () => {
-    hasUserNavigatedMonthRef.current = true;
     setSlideDirection('left');
     const newDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
     setCurrentDate(newDate);
@@ -300,7 +276,9 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     () => calendarGrid.filter((day) => day.isCurrentMonth && day.doctors?.includes(myDoctorName)),
     [calendarGrid, myDoctorName],
   );
-  const inspectorDoctor = focusedDoctor || lastInspectedDoctor;
+  // Chỉ dựa vào lựa chọn ổn định (không theo rê chuột) để lịch không co giãn bất ngờ.
+  const showInspector = Boolean(myDoctorName || searchedDoctor);
+  const inspectorDoctor = focusedDoctor || lastInspectedDoctor || myDoctorName || null;
   const focusedDoctorDays = useMemo(
     () =>
       inspectorDoctor
@@ -457,7 +435,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
   };
 
   const handleGoToRequestDate = (dateString: string) => {
-    hasUserNavigatedMonthRef.current = true;
     const nextDate = parseDateString(dateString);
     const monthDate = new Date(nextDate.getFullYear(), nextDate.getMonth(), 1);
     setCurrentDate(monthDate);
@@ -587,7 +564,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
   };
 
   const handleJumpToDate = (targetDate: Date) => {
-    hasUserNavigatedMonthRef.current = true;
     const dateStr = getDateString(targetDate);
     const isDifferentMonth =
       targetDate.getFullYear() !== currentDate.getFullYear() ||
@@ -687,7 +663,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
           onPrevMonth={handlePrevMonth}
           onNextMonth={handleNextMonth}
           onToday={() => {
-            hasUserNavigatedMonthRef.current = true;
             const today = new Date();
             setSlideDirection(today < currentDate ? 'right' : 'left');
             const month = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -704,25 +679,29 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
           myDoctorName={myDoctorName}
           onOpenMySchedule={() => setIsMyScheduleOpen(true)}
           onOpenSafetyChecker={() => setIsSafetyCheckerOpen(true)}
+          personalStrip={
+            <PersonalShiftStrip
+              doctorNames={Array.from(
+                new Set([...doctorNamesInMonth, ...allDoctors.map((doctor) => doctor.name)]),
+              )}
+              selectedName={myDoctorName}
+              onSelectName={handleSelectMyDoctor}
+              active={showMyShifts}
+              onToggle={() => {
+                if (!showMyShifts) setDoctorQuery('');
+                setShowMyShifts((active) => !active);
+              }}
+              days={myShiftDays}
+              onOpenSchedule={() => setIsMyScheduleOpen(true)}
+              onJumpToDate={handleJumpToDate}
+            />
+          }
         />
 
-        <PersonalShiftStrip
-          doctorNames={Array.from(
-            new Set([...doctorNamesInMonth, ...allDoctors.map((doctor) => doctor.name)]),
-          )}
-          selectedName={myDoctorName}
-          onSelectName={handleSelectMyDoctor}
-          active={showMyShifts}
-          onToggle={() => {
-            if (!showMyShifts) setDoctorQuery('');
-            setShowMyShifts((active) => !active);
-          }}
-          days={myShiftDays}
-          onOpenSchedule={() => setIsMyScheduleOpen(true)}
-          onJumpToDate={handleJumpToDate}
-        />
-
-        <div className={`schedule-workspace ${isCompactSchedule ? 'hidden' : 'grid'}`}>
+        <div
+          className={`schedule-workspace ${isCompactSchedule ? 'hidden' : 'grid'}`}
+          data-inspector={showInspector ? 'true' : 'false'}
+        >
           <div
             ref={calendarRef}
             className="schedule-desktop overflow-x-auto"
@@ -784,25 +763,43 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
             </div>
           </div>
 
-          <aside className="doctor-inspector" aria-label="Thông tin bác sĩ trong lịch tháng">
-            <div key={inspectorDoctor || 'empty'} className="inspector-content">
-              {inspectorDoctor ? (
-                <>
-                  <div className="inspector-heading">
-                    <span className="doctor-avatar" aria-hidden="true">
-                      {inspectorDoctor
-                        .replace(/^Bs\.\s*/i, '')
-                        .split(/\s+/)
-                        .slice(-2)
-                        .map((part) => part[0])
-                        .join('')
-                        .toLocaleUpperCase('vi-VN')}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="inspector-kicker">Lịch tháng</p>
-                      <h3 className="truncate">{inspectorDoctor}</h3>
-                      <p>{focusedDoctorDays.length} ngày trực trong tháng</p>
+          {showInspector && (
+            <aside className="doctor-inspector" aria-label="Thông tin bác sĩ trong lịch tháng">
+              <div key={inspectorDoctor || 'empty'} className="inspector-content">
+                {inspectorDoctor ? (
+                  <>
+                    <div className="inspector-heading">
+                      <span className="doctor-avatar" aria-hidden="true">
+                        {inspectorDoctor
+                          .replace(/^Bs\.\s*/i, '')
+                          .split(/\s+/)
+                          .slice(-2)
+                          .map((part) => part[0])
+                          .join('')
+                          .toLocaleUpperCase('vi-VN')}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="inspector-kicker">Lịch tháng</p>
+                        <h3 className="truncate">{inspectorDoctor}</h3>
+                        <p>{focusedDoctorDays.length} ngày trực trong tháng</p>
+                      </div>
+                      {doctorQuery && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDoctorQuery('');
+                            setHoveredDoctor(null);
+                            setLastInspectedDoctor(null);
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                          title="Bỏ xem riêng, trở lại xem toàn bộ lịch"
+                          aria-label="Bỏ xem riêng"
+                        >
+                          <span className="text-sm font-bold">✕</span>
+                        </button>
+                      )}
                     </div>
+
                     {doctorQuery && (
                       <button
                         type="button"
@@ -811,87 +808,61 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                           setHoveredDoctor(null);
                           setLastInspectedDoctor(null);
                         }}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        title="Bỏ xem riêng, trở lại xem toàn bộ lịch"
-                        aria-label="Bỏ xem riêng"
+                        className="w-full mt-2.5 py-1.5 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                       >
-                        <span className="text-sm font-bold">✕</span>
+                        <span>✕</span>
+                        <span>Bỏ xem riêng (Hiện toàn bộ lịch)</span>
                       </button>
                     )}
-                  </div>
 
-                  {doctorQuery && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDoctorQuery('');
-                        setHoveredDoctor(null);
-                        setLastInspectedDoctor(null);
-                      }}
-                      className="w-full mt-2.5 py-1.5 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5 shadow-xs transition-colors"
-                    >
-                      <span>✕</span>
-                      <span>Bỏ xem riêng (Hiện toàn bộ lịch)</span>
-                    </button>
-                  )}
-
-                  <div className="inspector-alerts">
-                    {focusedDoctorDays.some((day) =>
-                      day.postDutyWarningDoctors.includes(inspectorDoctor),
-                    ) && (
-                      <div className="inspector-alert is-critical">
-                        <FatigueAlertIcon className="h-5 w-5" />
-                        <div>
-                          <strong>Ra trực</strong>
-                          <span>Có lịch trực liền ngày</span>
+                    <div className="inspector-alerts">
+                      {focusedDoctorDays.some((day) =>
+                        day.postDutyWarningDoctors.includes(inspectorDoctor),
+                      ) && (
+                        <div className="inspector-alert is-critical">
+                          <FatigueAlertIcon className="h-5 w-5" />
+                          <div>
+                            <strong>Ra trực</strong>
+                            <span>Có lịch trực liền ngày</span>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                    {focusedDoctorDays.some((day) =>
-                      day.fatigueWarningDoctors.includes(inspectorDoctor),
-                    ) && (
-                      <div className="inspector-alert is-warning">
-                        <FatigueAlertIcon className="h-5 w-5" />
-                        <div>
-                          <strong>Mới ra trực</strong>
-                          <span>Trực lại sau một ngày nghỉ</span>
+                      )}
+                      {focusedDoctorDays.some((day) =>
+                        day.fatigueWarningDoctors.includes(inspectorDoctor),
+                      ) && (
+                        <div className="inspector-alert is-warning">
+                          <FatigueAlertIcon className="h-5 w-5" />
+                          <div>
+                            <strong>Mới ra trực</strong>
+                            <span>Trực lại sau một ngày nghỉ</span>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="inspector-list">
-                    <div className="inspector-list-title">
-                      <span>Các ngày trực</span>
-                      <span>{focusedDoctorDays.length}</span>
+                      )}
                     </div>
-                    <MiniDutyCalendar
-                      key={`${inspectorDoctor}-${currentDate.getFullYear()}-${currentDate.getMonth()}`}
-                      month={currentDate}
-                      doctorName={inspectorDoctor}
-                      dutyDates={focusedDoctorDays.map((day) => day.date)}
-                      selectedDate={selectedMobileDayString}
-                      onSelectDate={(date) => {
-                        setDoctorQuery(inspectorDoctor);
-                        setShowMyShifts(false);
-                        handleJumpToDate(date);
-                      }}
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="inspector-empty">
-                  <div className="inspector-empty-mark" aria-hidden="true">
-                    BS
-                  </div>
-                  <h3>Lịch của bạn, trong tầm mắt</h3>
-                  <p>
-                    Chọn tên ở “Ca của tôi” hoặc tìm một người để xem các ngày trực trong tháng.
-                  </p>
-                </div>
-              )}
-            </div>
-          </aside>
+
+                    <div className="inspector-list">
+                      <div className="inspector-list-title">
+                        <span>Các ngày trực</span>
+                        <span>{focusedDoctorDays.length}</span>
+                      </div>
+                      <MiniDutyCalendar
+                        key={`${inspectorDoctor}-${currentDate.getFullYear()}-${currentDate.getMonth()}`}
+                        month={currentDate}
+                        doctorName={inspectorDoctor}
+                        dutyDates={focusedDoctorDays.map((day) => day.date)}
+                        selectedDate={selectedMobileDayString}
+                        onSelectDate={(date) => {
+                          setDoctorQuery(inspectorDoctor);
+                          setShowMyShifts(false);
+                          handleJumpToDate(date);
+                        }}
+                      />
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            </aside>
+          )}
         </div>
 
         <div
@@ -1212,9 +1183,9 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                 const hasDeptInfoFor = (assign?: Partial<DepartmentAssignments>) =>
                   Boolean(
                     assign &&
-                      ((assign.ungTruc && assign.ungTruc.length > 0) ||
-                        (assign.pkdk && assign.pkdk.length > 0) ||
-                        (showPkdv && assign.pkdv && assign.pkdv.length > 0)),
+                    ((assign.ungTruc && assign.ungTruc.length > 0) ||
+                      (assign.pkdk && assign.pkdk.length > 0) ||
+                      (showPkdv && assign.pkdv && assign.pkdv.length > 0)),
                   );
                 const hasDeptInfo = hasDeptInfoFor(dayAssign);
                 const shouldRenderDeptSection =
@@ -1251,9 +1222,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                             >
                               {doc}
                               {onCallClash && (
-                                <span className="ml-1 text-[10px] font-bold text-rose-500">
-                                  ⚠️
-                                </span>
+                                <span className="ml-1 text-[10px] font-bold text-rose-500">⚠️</span>
                               )}
                             </span>
                           );
@@ -1265,7 +1234,8 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
 
                 const weekDeptDays = (selectedMobileWeek?.days || []).filter(
                   (day) =>
-                    !day.isWeekend || hasDeptInfoFor(departmentAssignments[getDateString(day.date)]),
+                    !day.isWeekend ||
+                    hasDeptInfoFor(departmentAssignments[getDateString(day.date)]),
                 );
 
                 return (
