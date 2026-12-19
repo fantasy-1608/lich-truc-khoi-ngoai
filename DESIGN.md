@@ -8,28 +8,28 @@ colors:
   surface-subtle: '#F5F7FC'
   surface-inset: '#EDF1F7'
   border: '#DCE3EF'
-  ink: '#17243E'
-  ink-muted: '#465673'
-  ink-subtle: '#596B85'
-  primary: '#315BD4'
-  primary-hover: '#2445AA'
-  primary-soft: '#E7EDFF'
+  ink: '#10151F'
+  ink-muted: '#3D4656'
+  ink-subtle: '#596273'
+  primary: '#1D4ED8'
+  primary-hover: '#1E3FA8'
+  primary-soft: '#E5EDFF'
   on-primary: '#FFFFFF'
   warning: '#9A3412'
   warning-soft: '#FFEDD5'
   critical: '#BE123C'
   critical-soft: '#FFE4E6'
-  dark-background: '#0D1321'
-  dark-surface: '#151E30'
-  dark-surface-subtle: '#1B273C'
-  dark-surface-inset: '#111A2A'
-  dark-border: '#33415B'
-  dark-ink: '#EDF3FF'
-  dark-ink-muted: '#C4D0E5'
-  dark-ink-subtle: '#ABBAD3'
-  dark-primary: '#A4BBFF'
-  dark-primary-hover: '#C2D1FF'
-  dark-primary-soft: '#243963'
+  dark-background: '#0F1115'
+  dark-surface: '#171A20'
+  dark-surface-subtle: '#1F232B'
+  dark-surface-inset: '#12151A'
+  dark-border: '#3A414E'
+  dark-ink: '#F3F5F8'
+  dark-ink-muted: '#C9CFDA'
+  dark-ink-subtle: '#A7B0BF'
+  dark-primary: '#9DB8FF'
+  dark-primary-hover: '#C3D3FF'
+  dark-primary-soft: '#25345C'
 typography:
   display:
     fontFamily: Roster Sans
@@ -110,6 +110,8 @@ components:
 ---
 
 ## Overview
+
+**Cập nhật 20/12/2026 — "Bảng trực gọn, rõ"** (người dùng chọn). Phẳng, kẻ ô, chữ đậm, không đổ bóng, không nghiêng logo; góc 5–10px (thay khung 20px / panel 16px bên dưới); tab chọn nền mực đậm; tên tua là tiêu đề gạch chân trong ô ngày và luôn hiện đủ; cảnh báo xuống dòng, không che tên bác sĩ. Mục này ưu tiên hơn mô tả cũ về màu, bóng và bo góc. Mã nằm ở cuối `roster-studio.css`.
 
 Thiết kế lịch cá nhân có biểu cảm, ưu tiên xem nhanh toàn tháng và ca của mình. Brief mới ngày 24/10/2026 thay thế hướng quiet clinical cũ: đây là sản phẩm lịch, không áp dụng giới hạn thẩm mỹ của HIS. Các tên tab, nội dung thực và hành vi phân công được giữ nguyên.
 
