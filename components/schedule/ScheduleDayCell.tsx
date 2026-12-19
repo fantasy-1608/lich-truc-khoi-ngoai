@@ -6,6 +6,7 @@ import { PlusIcon } from '../icons/PlusIcon';
 import { FatigueAlertIcon } from '../icons/FatigueAlertIcon';
 
 interface ScheduleDayCellProps {
+  tourColor?: number;
   day: ScheduleCalendarDay;
   selectedDoctor: SelectedDoctor | null;
   selectedTourDate: Date | null;
@@ -25,6 +26,7 @@ interface ScheduleDayCellProps {
 }
 
 const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
+  tourColor,
   day,
   selectedDoctor,
   selectedTourDate,
@@ -229,7 +231,8 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
               <button
                 type="button"
                 onClick={() => onTourClick(day)}
-                className={`inline-flex items-center justify-center rounded-md border px-3 py-1 text-xs sm:text-sm font-extrabold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                data-tour-color={isSelectedTour ? undefined : tourColor}
+                className={`tour-chip inline-flex items-center justify-center rounded-md border px-3 py-1 text-xs sm:text-sm font-extrabold shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
                   isSelectedTour
                     ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-400 dark:bg-indigo-500 dark:text-white'
                     : 'border-indigo-300 bg-indigo-100/90 text-indigo-950 hover:bg-indigo-200 hover:border-indigo-400 dark:border-indigo-500/70 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900'
@@ -441,6 +444,7 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
         {day.isCurrentMonth && !isBeforeStartDate && day.doctors ? (
           <>
             <div
+              data-tour-color={tourColor}
               className="day-tour group/tour cursor-pointer my-1.5 flex justify-center"
               onClick={(e) => {
                 e.stopPropagation();

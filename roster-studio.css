@@ -1498,3 +1498,71 @@ html[data-theme-reveal]::view-transition-old(root) {
     }
   }
 }
+
+/* Màu tươi: mỗi tua một màu, mảng đen đổi sang xanh chủ đạo. */
+@layer components {
+  .ui-redesign [data-tour-color='0'] {
+    --tour-bg: #dbeafe;
+    --tour-fg: #1e3a8a;
+    --tour-line: #2563eb;
+  }
+  .ui-redesign [data-tour-color='1'] {
+    --tour-bg: #d1fae5;
+    --tour-fg: #065f46;
+    --tour-line: #059669;
+  }
+  .ui-redesign [data-tour-color='2'] {
+    --tour-bg: #ede9fe;
+    --tour-fg: #5b21b6;
+    --tour-line: #7c3aed;
+  }
+  .ui-redesign [data-tour-color='3'] {
+    --tour-bg: #fae8ff;
+    --tour-fg: #86198f;
+    --tour-line: #c026d3;
+  }
+  .dark .ui-redesign [data-tour-color='0'] {
+    --tour-bg: #1e3a6e;
+    --tour-fg: #dbeafe;
+    --tour-line: #60a5fa;
+  }
+  .dark .ui-redesign [data-tour-color='1'] {
+    --tour-bg: #0f4a3a;
+    --tour-fg: #d1fae5;
+    --tour-line: #34d399;
+  }
+  .dark .ui-redesign [data-tour-color='2'] {
+    --tour-bg: #43307a;
+    --tour-fg: #ede9fe;
+    --tour-line: #a78bfa;
+  }
+  .dark .ui-redesign [data-tour-color='3'] {
+    --tour-bg: #5f2167;
+    --tour-fg: #fae8ff;
+    --tour-line: #e879f9;
+  }
+
+  .ui-redesign
+    .calendar-month-grid
+    > [role='gridcell']:not([aria-selected='true'])
+    [data-tour-color]
+    > div {
+    background: var(--tour-bg) !important;
+    color: var(--tour-fg) !important;
+    border-bottom-color: var(--tour-line) !important;
+  }
+  .ui-redesign .tour-chip[data-tour-color] {
+    background: var(--tour-bg) !important;
+    color: var(--tour-fg) !important;
+    border-color: var(--tour-line) !important;
+  }
+
+  .ui-redesign .brand-mark,
+  .ui-redesign .studio-tab-pill {
+    background: var(--roster-primary);
+  }
+  .ui-redesign .weekday-row {
+    border-bottom-color: var(--roster-primary);
+    background: var(--roster-primary-soft);
+  }
+}

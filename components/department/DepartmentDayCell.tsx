@@ -115,6 +115,7 @@ interface DepartmentDayCellProps {
   hoveredDoctor?: string | null;
   onHoverDoctor?: (doctorName: string | null) => void;
   tourName?: string;
+  tourColor?: number;
 }
 
 const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
@@ -129,6 +130,7 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
   hoveredDoctor = null,
   onHoverDoctor = () => {},
   tourName,
+  tourColor,
 }) => {
   const isBeforeStartDate = day.date.getTime() < START_DATE.getTime();
 
@@ -333,7 +335,10 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
                 className="department-oncall rounded-md bg-slate-50 px-1.5 py-1 text-xs dark:bg-slate-900/40"
               >
                 <summary
-                  className={`cursor-pointer rounded font-bold sm:text-sm ${
+                  data-tour-color={
+                    hoveredDoctor && onCallDoctors.includes(hoveredDoctor) ? undefined : tourColor
+                  }
+                  className={`tour-chip cursor-pointer rounded px-1 font-bold sm:text-sm ${
                     hoveredDoctor && onCallDoctors.includes(hoveredDoctor)
                       ? 'bg-blue-600 px-1 text-white dark:bg-blue-500'
                       : 'text-slate-700 dark:text-slate-200'

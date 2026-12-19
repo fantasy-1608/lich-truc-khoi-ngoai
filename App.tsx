@@ -6,6 +6,7 @@ import ToastContainer from './components/common/ToastContainer';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import LoginView from './components/auth/LoginView';
 import { useAppController } from './hooks/useAppController';
+import { buildTourColors } from './utils/tourColor';
 
 // Lazy-loaded views — code-split into separate chunks for faster initial load
 const SettingsView = React.lazy(() => import('./components/settings/SettingsView'));
@@ -116,6 +117,7 @@ const App: React.FC = () => {
                 allDoctors={scheduleData.availableDoctors}
                 getDoctorsForDate={scheduleData.getDoctorsForDate}
                 getTourNameForDate={scheduleData.getTourNameForDate}
+                tourColors={buildTourColors(scheduleData.toursById, scheduleData.doctorsById)}
                 showPkdv={scheduleData.showPkdv}
                 departmentAssignments={scheduleData.departmentAssignments}
                 onUpdateDepartmentAssignments={scheduleData.handleUpdateDepartmentAssignments}

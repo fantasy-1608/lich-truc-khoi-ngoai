@@ -27,6 +27,7 @@ import ExportICSModal from '../department/ExportICSModal';
 import StatsModal from '../department/StatsModal';
 import MyScheduleModal from './MyScheduleModal';
 import PersonalShiftStrip from './PersonalShiftStrip';
+import { buildTourColors } from '../../utils/tourColor';
 import MiniDutyCalendar from './MiniDutyCalendar';
 import RestSafetyCheckerModal from './RestSafetyCheckerModal';
 import { PlusIcon } from '../icons/PlusIcon';
@@ -231,6 +232,11 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
   const handleAnimationEnd = () => {
     setSlideDirection(null);
   };
+
+  const tourColors = useMemo(
+    () => buildTourColors(toursById, doctorsById),
+    [toursById, doctorsById],
+  );
 
   const calendarGrid = useCalendarGrid(
     currentDate,
@@ -738,6 +744,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
               >
                 {calendarGrid.map((day, index) => (
                   <ScheduleDayCell
+                    tourColor={tourColors[day.tourName || '']}
                     key={index}
                     day={day}
                     selectedDoctor={selectedDoctor}
@@ -973,7 +980,10 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                     <span className="mt-1 block text-sm font-bold leading-none">
                       {day.date.getDate()}
                     </span>
-                    <span className="mt-1 block truncate text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">
+                    <span
+                      data-tour-color={tourColors[day.tourName || '']}
+                      className="tour-chip mt-1 block truncate rounded text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400"
+                    >
                       {(day.tourName || '-').replace(/^Bs\.\s*/i, '')}
                     </span>
                     {day.isToday && (
@@ -1028,7 +1038,8 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                       <button
                         type="button"
                         onClick={() => handleTourClick(selectedMobileDay)}
-                        className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-indigo-800/60 dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-900/45"
+                        data-tour-color={tourColors[selectedMobileDay.tourName || '']}
+                        className="tour-chip inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-indigo-800/60 dark:bg-indigo-900/30 dark:text-indigo-300 dark:hover:bg-indigo-900/45"
                         aria-pressed={
                           selectedTourDate?.getTime() === selectedMobileDay.date.getTime()
                         }
@@ -1037,7 +1048,10 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                         Tua {selectedMobileDay.tourName}
                       </button>
                     ) : (
-                      <span className="inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-900/30 dark:text-indigo-300">
+                      <span
+                        data-tour-color={tourColors[selectedMobileDay.tourName || '']}
+                        className="tour-chip inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-900/30 dark:text-indigo-300"
+                      >
                         Tua {selectedMobileDay.tourName}
                       </span>
                     )}
