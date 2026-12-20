@@ -361,47 +361,11 @@
     font-size: 0.75rem;
     padding-block: 0.85rem;
   }
-  .ui-redesign .calendar-month-grid {
-    border-left: 0;
-  }
-  .ui-redesign .calendar-month-grid > [role='gridcell'] {
-    padding: 0.7rem !important;
-    transition:
-      background-color 0.2s,
-      opacity 0.2s,
-      outline-color 0.2s;
-  }
-  .ui-redesign .calendar-month-grid > [role='gridcell'][data-doctor-active='true'] {
-    background: var(--roster-primary-soft) !important;
-    outline-color: var(--roster-primary) !important;
-  }
-  .ui-redesign .calendar-month-grid > [role='gridcell'][data-today='true'] {
-    outline-color: var(--roster-primary) !important;
-  }
-  .ui-redesign .calendar-month-grid [data-doctor-focused='true'] {
-    background: #315bd4 !important;
-    color: #fff !important;
-    border-color: transparent !important;
-  }
-  .ui-redesign .calendar-month-grid [role='button'][aria-label*='bác sĩ số'] {
-    border: 0 !important;
-    box-shadow: none !important;
-    border-radius: 7px !important;
-    background: var(--roster-surface-subtle) !important;
-    color: var(--roster-text) !important;
-  }
-  .ui-redesign .calendar-month-grid [role='button'][data-doctor-focused='true'] {
-    background: #315bd4 !important;
-    color: #fff !important;
-  }
   .ui-redesign .spatial-slide-left {
     animation: studio-month-left 0.3s var(--studio-ease) both;
   }
   .ui-redesign .spatial-slide-right {
     animation: studio-month-right 0.3s var(--studio-ease) both;
-  }
-  .ui-redesign .today-breathing-ring {
-    animation: none;
   }
   .ui-redesign .department-roster,
   .ui-redesign .holiday-roster,
@@ -1190,96 +1154,10 @@ html[data-theme-reveal]::view-transition-old(root) {
     font-weight: 800;
     padding-block: 0.5rem;
   }
-  .ui-redesign .calendar-month-grid > [role='gridcell'] {
-    border-radius: 0 !important;
-    padding: 0.35rem !important;
-    container-type: inline-size;
-  }
-  .ui-redesign .calendar-month-grid > [role='gridcell'][data-today='true'] {
-    box-shadow: inset 0 0 0 2px var(--roster-primary) !important;
-  }
 
   /* Tên tua: tiêu đề của ô ngày, luôn hiện đủ chữ. */
-  .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua '] > div {
-    width: 100% !important;
-    padding: 0.2rem 0.25rem !important;
-    border: 0 !important;
-    border-bottom: 2px solid var(--roster-text) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    color: var(--roster-text) !important;
-    text-align: center !important;
-    box-shadow: none !important;
-  }
-  .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua '] span {
-    overflow: visible !important;
-    white-space: normal !important;
-  }
-  .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua ']:hover > div {
-    background: var(--roster-primary-soft) !important;
-  }
-  .ui-redesign
-    .calendar-month-grid
-    > [role='gridcell'][aria-selected='true']
-    [aria-label^='Tua ']
-    > div {
-    background: var(--roster-primary) !important;
-    color: var(--roster-surface) !important;
-  }
 
   /* Tên bác sĩ: danh sách kẻ dòng; cảnh báo xuống dòng thay vì đè mất tên. */
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'] {
-    border-radius: 0 !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--roster-border) 55%, transparent) !important;
-    background: transparent !important;
-  }
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button']:last-child {
-    border-bottom: 0 !important;
-  }
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'] > span:last-child {
-    flex-wrap: wrap !important;
-    row-gap: 2px !important;
-  }
-  .ui-redesign
-    .calendar-month-grid
-    [role='list']
-    > [role='button']
-    > span:last-child
-    > span:first-child {
-    flex: 1 0 100% !important;
-    overflow: visible !important;
-    white-space: normal !important;
-  }
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button']:hover {
-    background: var(--roster-primary-soft) !important;
-  }
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'][aria-pressed='true'] {
-    background: var(--roster-primary-soft) !important;
-    box-shadow: inset 0 0 0 2px var(--roster-primary) !important;
-  }
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'][data-doctor-focused='true'] {
-    background: var(--roster-primary) !important;
-  }
-  .ui-redesign .calendar-month-grid [role='list'] > [role='button'][data-doctor-focused='true'],
-  .ui-redesign
-    .calendar-month-grid
-    [role='list']
-    > [role='button'][data-doctor-focused='true']
-    > span,
-  .ui-redesign
-    .calendar-month-grid
-    [role='list']
-    > [role='button'][data-doctor-focused='true']
-    > span:last-child
-    > span:first-child {
-    color: var(--roster-surface) !important;
-  }
-  @container (max-width: 130px) {
-    .ui-redesign .calendar-month-grid [role='list'] > [role='button'],
-    .ui-redesign .calendar-month-grid [aria-label^='Tua '] > div {
-      font-size: 0.75rem;
-    }
-  }
 
   .ui-redesign :is(.department-roster, .holiday-roster, .rotation-settings, .doctor-inspector) {
     border-radius: 8px;
@@ -1338,23 +1216,8 @@ html[data-theme-reveal]::view-transition-old(root) {
   .dark .ui-redesign .weekday-row {
     border-bottom-color: var(--roster-border);
   }
-  .dark .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua '] > div {
-    border-bottom-color: #7f8cab !important;
-  }
 }
 @layer components {
-  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-saturday='true'] {
-    background: #2a3346 !important;
-  }
-  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-sunday='true'] {
-    background: #33303d !important;
-  }
-  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-current-month='false'] {
-    background: #252b37 !important;
-  }
-  .dark .ui-redesign .calendar-month-grid > [role='gridcell'][data-doctor-active='true'] {
-    background: var(--roster-primary-soft) !important;
-  }
 }
 
 /* Tab Hoạt động khoa: rê chuột chỉ tô tên trùng, không làm mờ cả tháng.
@@ -1362,23 +1225,7 @@ html[data-theme-reveal]::view-transition-old(root) {
 @layer components {
   .ui-redesign [id^='department-day-'],
   .ui-redesign [id^='department-day-'] .cursor-pointer {
-    opacity: 1 !important;
     pointer-events: auto !important;
-    transition: none !important;
-  }
-  .dark .ui-redesign [id^='department-day-'] {
-    background: var(--roster-surface) !important;
-    border-color: var(--roster-border) !important;
-  }
-  .dark .ui-redesign [id^='department-day-'][class*='bg-indigo-900'] {
-    background: #2a3346 !important;
-  }
-  .dark .ui-redesign [id^='department-day-'][class*='bg-slate-900/50'] {
-    background: var(--roster-surface-inset) !important;
-  }
-  .dark .ui-redesign [id^='department-day-'] [class*='bg-slate-900/40'] {
-    background: var(--roster-surface-subtle) !important;
-    border-color: transparent !important;
   }
 }
 @layer components {
@@ -1392,15 +1239,6 @@ html[data-theme-reveal]::view-transition-old(root) {
 }
 @layer components {
   /* Ô tên trong Ứng trực/PKĐK/PKDV giữ nguyên viền, nền khi rê chuột để không xê dịch. */
-  .ui-redesign [id^='department-day-'] .group span.cursor-pointer {
-    border-width: 1px !important;
-    border-style: solid !important;
-    border-color: transparent;
-  }
-  .ui-redesign [id^='department-day-'] .group span.cursor-pointer.opacity-20 {
-    border-color: color-mix(in srgb, var(--roster-border) 80%, transparent) !important;
-    background: color-mix(in srgb, var(--roster-text) 7%, transparent) !important;
-  }
 }
 
 /* 20/12/2026: xem nhanh hơn (ô ngày gọn, "Ca của tôi" trên thanh tháng, nút điện thoại to). */
@@ -1431,35 +1269,6 @@ html[data-theme-reveal]::view-transition-old(root) {
     }
     .ui-redesign .schedule-command-bar .next-shift-link {
       min-height: 34px;
-    }
-
-    .ui-redesign .calendar-month-grid > [role='gridcell'] {
-      padding: 0.25rem 0.35rem !important;
-    }
-    .ui-redesign .calendar-month-grid .day-head {
-      margin-bottom: 0 !important;
-    }
-    .ui-redesign .calendar-month-grid .day-head :is(button, span) {
-      height: 1.4rem !important;
-      min-height: 0 !important;
-    }
-    .ui-redesign .calendar-month-grid .day-head > div {
-      min-height: 0 !important;
-    }
-    .ui-redesign .calendar-month-grid .day-body > * {
-      margin-block: 0 !important;
-    }
-    .ui-redesign .calendar-month-grid [role='button'][aria-label^='Tua '] > div {
-      padding-block: 0 !important;
-      line-height: 1.4rem !important;
-    }
-    .ui-redesign .calendar-month-grid [role='list'] > * {
-      margin-block: 0 !important;
-    }
-    .ui-redesign .calendar-month-grid [role='list'] > [role='button'] {
-      padding-block: 1px !important;
-      font-size: 0.8125rem !important;
-      line-height: 1.25rem !important;
     }
   }
 
@@ -1503,55 +1312,46 @@ html[data-theme-reveal]::view-transition-old(root) {
 /* Màu tươi: mỗi tua một màu, mảng đen đổi sang xanh chủ đạo. */
 @layer components {
   .ui-redesign [data-tour-color='0'] {
-    --tour-bg: #dbeafe;
-    --tour-fg: #1e3a8a;
+    --tour-bg: #e3eeff;
+    --tour-fg: #1651b5;
     --tour-line: #2563eb;
   }
   .ui-redesign [data-tour-color='1'] {
-    --tour-bg: #d1fae5;
-    --tour-fg: #065f46;
+    --tour-bg: #def4ea;
+    --tour-fg: #0b6342;
     --tour-line: #059669;
   }
   .ui-redesign [data-tour-color='2'] {
-    --tour-bg: #ede9fe;
-    --tour-fg: #5b21b6;
+    --tour-bg: #eee7fd;
+    --tour-fg: #5b2fbf;
     --tour-line: #7c3aed;
   }
   .ui-redesign [data-tour-color='3'] {
-    --tour-bg: #fae8ff;
-    --tour-fg: #86198f;
-    --tour-line: #c026d3;
+    --tour-bg: #fbe6f5;
+    --tour-fg: #93227a;
+    --tour-line: #c026a3;
   }
   .dark .ui-redesign [data-tour-color='0'] {
-    --tour-bg: #1e3a6e;
-    --tour-fg: #dbeafe;
+    --tour-bg: #283655;
+    --tour-fg: #b7ceff;
     --tour-line: #60a5fa;
   }
   .dark .ui-redesign [data-tour-color='1'] {
-    --tour-bg: #0f4a3a;
-    --tour-fg: #d1fae5;
+    --tour-bg: #22403a;
+    --tour-fg: #9fe7c6;
     --tour-line: #34d399;
   }
   .dark .ui-redesign [data-tour-color='2'] {
-    --tour-bg: #43307a;
-    --tour-fg: #ede9fe;
+    --tour-bg: #352f55;
+    --tour-fg: #d3c2ff;
     --tour-line: #a78bfa;
   }
   .dark .ui-redesign [data-tour-color='3'] {
-    --tour-bg: #5f2167;
-    --tour-fg: #fae8ff;
-    --tour-line: #e879f9;
+    --tour-bg: #452c42;
+    --tour-fg: #ffc2ea;
+    --tour-line: #e879c9;
   }
 
-  .ui-redesign
-    .calendar-month-grid
-    > [role='gridcell']:not([aria-selected='true'])
-    [data-tour-color]
-    > div {
-    background: var(--tour-bg) !important;
-    color: var(--tour-fg) !important;
-    border-bottom-color: var(--tour-line) !important;
-  }
   .ui-redesign .tour-chip[data-tour-color] {
     background: var(--tour-bg) !important;
     color: var(--tour-fg) !important;
@@ -1572,5 +1372,1001 @@ html[data-theme-reveal]::view-transition-old(root) {
 @layer components {
   .ui-redesign .department-week > div {
     min-height: 9rem !important;
+  }
+}
+
+/* Ô màu theo tua (20/12/2026): cả ô ngày mang màu nhạt của tua, tên viết liền dòng. */
+@layer components {
+  .ui-redesign .schedule-workspace,
+  .ui-redesign .department-roster {
+    background: var(--roster-surface-subtle);
+  }
+  .ui-redesign :is(.weekday-row, .tc-weekdays),
+  .dark .ui-redesign :is(.weekday-row, .tc-weekdays) {
+    gap: 8px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+  }
+  .ui-redesign :is(.weekday-row, .tc-weekdays) .weekday-label {
+    border: 0;
+    padding: 0.7rem 0.25rem 0.5rem;
+    text-align: left;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+  .ui-redesign :is(.weekday-row, .tc-weekdays) .weekday-label {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+  .ui-redesign .tc-grid {
+    gap: 8px;
+    padding: 0 10px 12px;
+  }
+  .ui-redesign .tc-cell {
+    container-type: inline-size;
+    display: flex;
+    min-width: 0;
+    min-height: 9rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: 12px;
+    padding: 0.5rem 0.6rem 0.65rem;
+    background: var(--roster-surface);
+    transition:
+      opacity 0.15s,
+      box-shadow 0.15s;
+  }
+  .ui-redesign .tc-cell[data-tour-color] {
+    background: var(--tour-bg);
+  }
+  .ui-redesign .tc-cell[data-current-month='false'] {
+    background: color-mix(in srgb, var(--roster-surface) 45%, transparent);
+    opacity: 0.6;
+  }
+  .ui-redesign .tc-cell.is-holiday {
+    box-shadow: inset 0 0 0 2px #e11d48;
+  }
+  .ui-redesign .tc-cell[data-today='true'] {
+    box-shadow: 0 0 0 3px var(--roster-text);
+  }
+  .ui-redesign .tc-cell[data-doctor-active='true'],
+  .ui-redesign .tc-cell.is-tour-selected {
+    box-shadow: 0 0 0 3px var(--roster-primary);
+  }
+  .ui-redesign .tc-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    min-height: 1.75rem;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .ui-redesign .tc-date {
+    grid-area: 1 / 2;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--roster-text);
+  }
+  .ui-redesign .tc-holiday {
+    grid-area: 1 / 1;
+    justify-self: start;
+    border-radius: 999px;
+    padding: 0 0.4rem;
+    background: #e11d48;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+  .ui-redesign .tc-actions {
+    grid-area: 1 / 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  .ui-redesign .tc-action {
+    display: inline-flex;
+    height: 1.6rem;
+    min-width: 1.6rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    border: 0;
+    border-radius: 999px;
+    padding-inline: 0.4rem;
+    background: var(--roster-surface);
+    color: var(--roster-text);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ui-redesign .tc-action.is-hover span {
+    display: none;
+  }
+  .ui-redesign .tc-action.is-reset {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .ui-redesign .tc-action.is-pending {
+    background: #fde68a;
+    color: #78350f;
+    cursor: default;
+  }
+  .ui-redesign .tc-action.is-pending.is-manageable {
+    background: #b45309;
+    color: #fff;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .ui-redesign .tc-action.is-hover {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .ui-redesign .tc-cell:is(:hover, :focus-within) .tc-action.is-hover {
+      opacity: 1;
+    }
+  }
+  .ui-redesign .tc-tour {
+    align-self: stretch;
+    margin-bottom: 0.15rem;
+    border-bottom: 2px solid
+      color-mix(in srgb, var(--tour-line, var(--roster-text-subtle)) 45%, transparent);
+    padding-bottom: 0.25rem;
+    text-align: center;
+    color: var(--tour-fg, var(--roster-text));
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .ui-redesign .tc-tour:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ui-redesign .is-tour-selected .tc-tour {
+    padding-inline: 0.4rem;
+    background: var(--roster-primary);
+    color: var(--roster-surface);
+  }
+  .ui-redesign .tc-names {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 0.1rem;
+    font-size: 0.8125rem;
+    line-height: 1.35rem;
+    color: var(--roster-text);
+  }
+  .ui-redesign .tc-name {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    border-width: 0;
+    border-radius: 5px;
+    padding-inline: 0.15rem;
+    white-space: nowrap;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ui-redesign .tc-name::before {
+    content: '';
+    width: 0.35rem;
+    height: 0.35rem;
+    flex: none;
+    margin-right: 0.15rem;
+    border-radius: 50%;
+    background: var(--tour-line, var(--roster-text-subtle));
+  }
+  .ui-redesign .tc-name[data-doctor-focused='true']::before,
+  .ui-redesign .tc-name[aria-pressed='true']::before {
+    background: currentColor;
+  }
+  .ui-redesign .tc-name:hover {
+    background-color: var(--roster-surface);
+  }
+  .ui-redesign .tc-name[data-doctor-focused='true'],
+  .ui-redesign .tc-name[aria-pressed='true'] {
+    background-color: var(--roster-primary);
+    color: var(--roster-surface);
+  }
+  .ui-redesign :is(.tc-name, .tc-tour, .tc-action):focus-visible {
+    outline: 2px solid var(--roster-primary);
+    outline-offset: 1px;
+  }
+  .ui-redesign .tc-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    border-width: 1px;
+    border-radius: 999px;
+    padding-inline: 0.3rem;
+    font-size: 0.6875rem;
+    line-height: 1.1rem;
+  }
+  .ui-redesign .tc-empty {
+    color: var(--roster-text-subtle);
+    font-size: 0.75rem;
+    font-style: italic;
+  }
+
+  /* Ô hẹp (máy tính bảng, cửa sổ nhỏ): tên tua nhỏ lại để không gãy dòng. */
+  @container (max-width: 140px) {
+    .ui-redesign .tc-tour {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Thanh trên: nền trắng, tab kiểu nút gạt. */
+  .ui-redesign [data-studio-tabs] {
+    border: 0;
+    border-radius: 10px;
+    background: var(--roster-surface-inset);
+  }
+  .ui-redesign .studio-tab-pill,
+  .dark .ui-redesign .studio-tab-pill {
+    border-radius: 8px;
+    background: var(--roster-surface);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  }
+  .dark .ui-redesign .studio-tab-pill {
+    background: var(--roster-primary-soft);
+  }
+  .ui-redesign .roster-primary-tab {
+    border-radius: 8px;
+  }
+  .ui-redesign .roster-primary-tab[aria-selected='true'],
+  .dark .ui-redesign .roster-primary-tab[aria-selected='true'] {
+    color: var(--roster-text) !important;
+  }
+  .ui-redesign .schedule-shell {
+    border-radius: 14px !important;
+  }
+  .ui-redesign .palette-trigger {
+    display: none;
+  }
+
+  /* Nút "Công cụ". */
+  .ui-redesign .tools-menu {
+    position: relative;
+  }
+  .ui-redesign .tools-menu > summary {
+    display: inline-flex;
+    width: auto !important;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.85rem !important;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    list-style: none;
+    cursor: pointer;
+  }
+  .ui-redesign .tools-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ui-redesign .tools-menu > summary svg {
+    width: 0.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+  .ui-redesign .tools-menu-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 40;
+    display: grid;
+    min-width: 15rem;
+    border: 1px solid var(--roster-border);
+    border-radius: 12px;
+    padding: 0.35rem;
+    background: var(--roster-surface);
+    box-shadow: 0 10px 28px -12px rgb(16 21 31 / 0.35);
+  }
+  .ui-redesign .tools-item {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.65rem;
+    border: 0;
+    border-radius: 8px;
+    padding: 0 0.75rem;
+    background: transparent;
+    color: var(--roster-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ui-redesign .tools-item:is(:hover, :focus-visible) {
+    background: var(--roster-surface-inset);
+  }
+  .ui-redesign .tools-item svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+  }
+
+  /* Hoạt động khoa: cùng kiểu ô bo góc, cách nhau. */
+  .ui-redesign .department-week {
+    gap: 8px;
+    padding: 0 10px 8px;
+  }
+
+  /* Hoạt động khoa: dùng chung ô .tc-cell, thêm phần phân công theo vai trò. */
+  .ui-redesign .department-roster {
+    background: var(--roster-surface);
+  }
+  .ui-redesign .department-month-controller {
+    display: flex;
+  }
+  .ui-redesign .department-month-controller .month-title {
+    order: -1;
+    margin-right: 0.35rem;
+  }
+  .ui-redesign .department-oncall > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    list-style: none;
+  }
+  .ui-redesign .department-oncall > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ui-redesign .department-oncall > summary::after {
+    content: '';
+    width: 0.35rem;
+    height: 0.35rem;
+    flex: none;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .ui-redesign .department-oncall[open] > summary::after {
+    transform: translateY(1px) rotate(225deg);
+  }
+  .ui-redesign .department-oncall > summary.is-match {
+    border-radius: 6px;
+    background: var(--roster-primary);
+    color: var(--roster-surface);
+  }
+  .ui-redesign .department-oncall > .tc-names {
+    margin-top: 0.3rem;
+  }
+  .ui-redesign .dc-roles {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.15rem;
+  }
+  .ui-redesign .dc-role-head {
+    display: flex;
+    min-height: 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ui-redesign .dc-role-label {
+    color: var(--role);
+    font-size: 0.8125rem;
+    font-weight: 800;
+  }
+  .ui-redesign .dc-role .tc-name::before {
+    background: var(--role);
+  }
+  .ui-redesign .dc-role .tc-name[data-doctor-focused='true']::before {
+    background: currentColor;
+  }
+  .ui-redesign .dc-empty {
+    color: var(--roster-text-subtle);
+    font-size: 0.75rem;
+    font-style: italic;
+  }
+  .ui-redesign .dc-clash {
+    border-color: #fb7185;
+    background: #ffe4e6;
+    color: #881337;
+  }
+  @media (hover: hover) {
+    .ui-redesign .dc-add {
+      opacity: 0;
+    }
+    .ui-redesign .dc-role:is(:hover, :focus-within) .dc-add {
+      opacity: 1;
+    }
+  }
+  /* Mỗi nhiệm vụ một màu (Ứng trực cam, PKĐK và PKDV xanh ngọc), trình bày phẳng như tab Khối ngoại:
+     tên nhiệm vụ canh giữa, gạch ngang, bên dưới là tên có chấm đầu dòng. */
+  .ui-redesign .dc-role[data-role] {
+    --role: #0f766e;
+  }
+  .ui-redesign .dc-role[data-role='ungTruc'] {
+    --role: #c2410c;
+  }
+  .dark .ui-redesign .dc-role[data-role] {
+    --role: #5eead4;
+  }
+  .dark .ui-redesign .dc-role[data-role='ungTruc'] {
+    --role: #fdba74;
+  }
+  .ui-redesign .dc-role-head {
+    position: relative;
+    justify-content: center;
+    margin-bottom: 0.3rem;
+    border-bottom: 2px solid color-mix(in srgb, var(--role) 45%, transparent);
+  }
+  .ui-redesign .dc-role .dc-role-label {
+    font-size: 0.9375rem;
+  }
+  .ui-redesign .dc-role-head .dc-add {
+    position: absolute;
+    right: 0;
+  }
+
+  /* Mũi tên mở danh sách tua chỉ hiện khi cần, để tên tua giống tab Khối ngoại. */
+  .ui-redesign .department-oncall > summary {
+    position: relative;
+  }
+  .ui-redesign .department-oncall > summary::after {
+    position: absolute;
+    right: 0.1rem;
+    top: 0.6rem;
+    opacity: 0;
+  }
+  .ui-redesign .department-oncall:is([open], :hover, :focus-within) > summary::after {
+    opacity: 1;
+  }
+
+  /* Tên dài xuống dòng bên cạnh chấm, không để chấm đứng riêng một dòng. */
+  .ui-redesign .tc-name:not(:has(.tc-warn)) {
+    flex-wrap: nowrap;
+  }
+
+  /* Rê chuột hoặc chọn một bác sĩ: tên, tua và nhiệm vụ không liên quan mờ đi.
+     Trễ một nhịp ngắn để lướt chuột qua nhiều tên không bị chớp. */
+  .ui-redesign .department-roster :is(.tc-name, .tc-tour, .dc-role-label, .dc-duty, .dc-empty) {
+    transition: opacity 0.12s ease 0.1s !important;
+  }
+  .ui-redesign .department-roster[data-selecting] :is(.tc-name, .dc-duty, .dc-empty),
+  .ui-redesign .department-roster[data-selecting] .tc-tour:not(.is-match),
+  .ui-redesign .department-roster[data-selecting] .dc-role-label {
+    opacity: 0.25;
+  }
+  .ui-redesign .department-roster[data-selecting] [data-doctor-focused='true'],
+  .ui-redesign
+    .department-roster[data-selecting]
+    .dc-role:has([data-doctor-focused='true'])
+    .dc-role-label {
+    opacity: 1;
+  }
+  .ui-redesign .department-roster .dc-duty[data-doctor-focused='true'] {
+    outline: 2px solid var(--roster-primary);
+  }
+  /* Thanh trên tab Hoạt động khoa: ô chọn bác sĩ gọn, các công cụ bày thẳng ra. */
+  .ui-redesign .department-command-bar {
+    flex-wrap: wrap;
+  }
+  .ui-redesign .dc-doctor-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .ui-redesign .dc-doctor-picker {
+    appearance: none;
+    width: 13rem;
+    min-height: 42px;
+    border: 1px solid var(--roster-border);
+    border-radius: 8px;
+    padding: 0 2rem 0 0.75rem;
+    background-color: var(--roster-surface);
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 1rem) 50%,
+      calc(100% - 0.7rem) 50%;
+    background-size: 0.3rem 0.3rem;
+    background-repeat: no-repeat;
+    color: var(--roster-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ui-redesign .dc-doctor-picker[data-active='true'] {
+    border-color: var(--roster-primary);
+    background-color: var(--roster-primary);
+    color: var(--roster-surface);
+  }
+  .ui-redesign :is(.dc-doctor-clear, .dc-tool) {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid var(--roster-border);
+    border-radius: 8px;
+    background: var(--roster-surface);
+    color: var(--roster-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ui-redesign .dc-doctor-clear {
+    width: 42px;
+  }
+  .ui-redesign .dc-tool {
+    padding: 0 0.75rem;
+  }
+  .ui-redesign :is(.dc-doctor-clear, .dc-tool):hover {
+    background: var(--roster-surface-inset);
+  }
+  .ui-redesign .dc-tool svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+  }
+  .ui-redesign .department-command-bar .command-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .ui-redesign .draft-calendar-grid,
+  .ui-redesign .draft-weekdays {
+    column-gap: 8px;
+    row-gap: 8px;
+  }
+
+  /* Điện thoại: thẻ ngày và dải tuần cũng tô theo tua. */
+  .ui-redesign .schedule-compact section[data-tour-color] {
+    border-color: transparent !important;
+    background: var(--tour-bg) !important;
+  }
+  .ui-redesign .schedule-compact button[data-date][data-tour-color] {
+    background: var(--tour-bg) !important;
+    color: var(--roster-text);
+  }
+  .ui-redesign .schedule-compact button[data-date][aria-pressed='true'] {
+    border-color: var(--roster-text) !important;
+    box-shadow: 0 0 0 1px var(--roster-text);
+  }
+  @media (max-width: 719px) {
+    .ui-redesign .tools-menu > summary {
+      min-height: 44px;
+    }
+  }
+}
+
+/* Điện thoại: phần đầu gọn một hàng, đánh dấu rõ ngày đang chọn, hôm nay và ca trực. */
+@layer components {
+  .ui-redesign .compact-toolbar {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .ui-redesign .compact-toolbar > .command-actions {
+    order: 2;
+    margin: 0;
+  }
+  .ui-redesign .compact-toolbar > .personal-shift-strip {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    gap: 0 0.6rem;
+    border: 0;
+    background: transparent;
+  }
+  .ui-redesign .compact-toolbar .personal-identity {
+    flex: 1 0 100%;
+  }
+  .ui-redesign .compact-toolbar .next-shift-link {
+    margin-left: 0;
+  }
+  .ui-redesign .compact-toolbar .personal-actions {
+    width: auto;
+    margin: 0 0 0 auto;
+  }
+  .ui-redesign .compact-toolbar .personal-detail {
+    border-color: transparent;
+    background: transparent;
+    padding-inline: 0.25rem;
+  }
+
+  .ui-redesign .schedule-compact button[data-date][aria-pressed='true'] {
+    border-color: var(--roster-primary) !important;
+    box-shadow: 0 0 0 2px var(--roster-primary);
+  }
+  .ui-redesign .schedule-compact .today-number {
+    width: 1.5rem;
+    margin-inline: auto;
+    padding-block: 0.3rem;
+    border-radius: 999px;
+    background: var(--roster-primary);
+    color: var(--roster-surface);
+  }
+  .ui-redesign .schedule-compact .duty-pill {
+    display: block;
+    margin-top: 0.2rem;
+    border-radius: 999px;
+    background: var(--roster-text);
+    color: var(--roster-surface);
+    font-size: 0.625rem;
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  .ui-redesign .schedule-compact .is-marked-doctor {
+    box-shadow: inset 4px 0 0 var(--roster-primary);
+  }
+  /* !important: thắng lớp chữ và nền có sẵn của Tailwind trên từng dòng. */
+  .ui-redesign .schedule-compact .is-marked-doctor span {
+    font-weight: 800 !important;
+  }
+  .ui-redesign .schedule-compact .is-marked-doctor > span:first-child {
+    background: var(--roster-primary) !important;
+    color: var(--roster-surface) !important;
+  }
+}
+/* Số ngày thẳng hàng dù ô có nhãn "Trực" hay không. */
+@layer components {
+  .ui-redesign .schedule-compact button[data-date] {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 0.5rem;
+  }
+}
+/* Điện thoại rất hẹp: không gãy "Hôm nay", không cắt tên tua. */
+@layer components {
+  @media (max-width: 360px) {
+    .ui-redesign .today-button {
+      white-space: nowrap;
+      padding-inline: 0.4rem;
+    }
+    .ui-redesign .month-title {
+      font-size: 0.95rem;
+    }
+    .ui-redesign .schedule-compact button[data-date] {
+      padding-inline: 0;
+    }
+    .ui-redesign .schedule-compact button[data-date] .tour-chip {
+      font-size: 0.5625rem !important;
+      padding-inline: 0 !important;
+      letter-spacing: -0.02em;
+      text-overflow: clip;
+    }
+    .ui-redesign .compact-toolbar .personal-shift-strip {
+      column-gap: 0.3rem;
+    }
+  }
+}
+
+/* Chuyển động trên điện thoại. Vị trí đặt ngoài, chuyển động chỉ bật khi máy không xin giảm hiệu ứng. */
+@layer components {
+  .ui-redesign .strip-thumb {
+    --pad: 0.375rem;
+    --gap: 0.25rem;
+    --w: calc((100% - 2 * var(--pad) - (var(--n) - 1) * var(--gap)) / var(--n));
+    position: absolute;
+    z-index: 2;
+    top: var(--pad);
+    bottom: var(--pad);
+    left: calc(var(--pad) + var(--i) * (var(--w) + var(--gap)));
+    right: calc(var(--pad) + (var(--n) - 1 - var(--i)) * (var(--w) + var(--gap)));
+    border: 2.5px solid var(--roster-primary);
+    border-radius: 8px;
+    box-shadow: 0 6px 14px -6px var(--roster-primary);
+    pointer-events: none;
+  }
+  .ui-redesign .schedule-compact button[data-date][aria-pressed='true'] {
+    border-color: transparent !important;
+    box-shadow: none;
+  }
+
+  .ui-redesign .mobile-nav-pill {
+    position: absolute;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    left: calc(0.4rem + var(--i) * (100% - 0.8rem) / 2);
+    right: calc(0.4rem + (1 - var(--i)) * (100% - 0.8rem) / 2);
+    border-radius: 6px;
+    background: var(--roster-primary-soft);
+  }
+  .ui-redesign .mobile-bottom-tab {
+    position: relative;
+  }
+  .ui-redesign .mobile-bottom-tab[aria-selected='true'] {
+    background: transparent !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-redesign .strip-thumb {
+      transition:
+        left 0.5s var(--studio-spring),
+        right 0.5s var(--studio-spring);
+    }
+    /* Mép đi trước chạy nhanh, mép sau đuổi theo: khung giãn ra rồi co lại. */
+    .ui-redesign .strip-thumb[data-dir='1'] {
+      transition:
+        right 0.3s var(--studio-ease),
+        left 0.5s var(--studio-spring) 0.07s;
+    }
+    .ui-redesign .strip-thumb[data-dir='-1'] {
+      transition:
+        left 0.3s var(--studio-ease),
+        right 0.5s var(--studio-spring) 0.07s;
+    }
+    .ui-redesign .mobile-nav-pill {
+      transition:
+        left 0.45s var(--studio-spring),
+        right 0.45s var(--studio-spring);
+    }
+
+    .ui-redesign .day-heading {
+      animation: m-row-in 0.35s var(--studio-ease) backwards;
+    }
+    .ui-redesign .day-list > * {
+      animation: m-row-in 0.45s var(--studio-ease) backwards;
+      animation-delay: calc(var(--k, 0) * 40ms);
+    }
+    .ui-redesign .duty-pill {
+      animation: m-pop 0.45s var(--studio-spring) backwards;
+    }
+    .ui-redesign .compact-toolbar .count-roll {
+      display: inline-block;
+      animation: m-roll 0.4s var(--studio-spring) backwards;
+    }
+
+    /* Chạm vào là lún nhẹ rồi nảy lại. */
+    .ui-redesign :is(.schedule-compact, .compact-toolbar) :is(button, summary),
+    .ui-redesign .mobile-bottom-tab {
+      transition:
+        scale 0.35s var(--studio-spring),
+        color 0.2s,
+        background-color 0.2s,
+        border-color 0.2s,
+        opacity 0.2s !important;
+    }
+    .ui-redesign :is(.schedule-compact, .compact-toolbar) :is(button, summary):active,
+    .ui-redesign .mobile-bottom-tab:active {
+      scale: 0.93;
+      transition-duration: 0.08s !important;
+    }
+    .ui-redesign .day-list > button:active {
+      scale: 0.98;
+    }
+
+    @media (max-width: 719px) {
+      .ui-redesign .tools-menu[open] .tools-menu-list {
+        transform-origin: top right;
+        animation: m-unfold 0.35s var(--studio-spring) backwards;
+      }
+    }
+    @media (max-width: 639px) {
+      .ui-redesign .sheet-backdrop > * {
+        animation: m-sheet-up 0.45s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+      }
+    }
+  }
+}
+@keyframes m-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--d, 1) * 32px));
+  }
+}
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes m-roll {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+@keyframes m-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.9);
+  }
+}
+@keyframes m-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Ô chọn bác sĩ trên điện thoại: danh sách bung rộng hết thanh, hai cột. */
+@layer components {
+  .ui-redesign .compact-toolbar {
+    position: relative;
+  }
+  .ui-redesign .compact-toolbar .doctor-picker {
+    width: 100%;
+  }
+  .ui-redesign .picker-trigger {
+    display: flex;
+    width: 100%;
+    height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    overflow: hidden;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--roster-border);
+    border-radius: 6px;
+    background: var(--roster-surface);
+    color: var(--roster-text);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .ui-redesign .doctor-picker[data-open='true'] .picker-trigger {
+    border-color: var(--roster-primary);
+    box-shadow: 0 0 0 3px var(--roster-primary-soft);
+  }
+  .ui-redesign .picker-trigger svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ui-redesign .doctor-picker[data-open='true'] .picker-trigger svg {
+    rotate: 180deg;
+  }
+  .ui-redesign .picker-list {
+    position: absolute;
+    z-index: 50;
+    top: 52px;
+    right: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    max-height: min(27rem, 56dvh);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid var(--roster-border);
+    border-radius: 16px;
+    background: var(--roster-surface);
+    box-shadow: 0 28px 48px -18px rgb(8 15 40 / 0.45);
+    transform-origin: 30% 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.86, 0.6);
+  }
+  .ui-redesign .doctor-picker[data-open='true'] .picker-list {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .ui-redesign .picker-list [role='option'] {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 10px;
+    color: var(--roster-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+  }
+  .ui-redesign .picker-list [role='option'][aria-selected='true'] {
+    background: var(--roster-primary);
+    color: var(--roster-surface);
+    font-weight: 800;
+  }
+  .ui-redesign .picker-avatar {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--roster-primary-soft);
+    color: var(--roster-primary-hover);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .ui-redesign [aria-selected='true'] > .picker-avatar {
+    background: var(--roster-surface);
+    color: var(--roster-primary);
+  }
+  .ui-redesign .picker-name {
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-redesign .picker-trigger svg {
+      transition: rotate 0.45s var(--studio-spring);
+    }
+    .ui-redesign .picker-list {
+      transition:
+        opacity 0.18s var(--studio-ease),
+        transform 0.3s var(--studio-ease),
+        visibility 0s 0.3s;
+    }
+    .ui-redesign .doctor-picker[data-open='true'] .picker-list {
+      transition:
+        opacity 0.18s var(--studio-ease),
+        transform 0.5s var(--studio-spring);
+    }
+    .ui-redesign .picker-list li {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.9);
+      transition:
+        opacity 0.15s,
+        transform 0.2s;
+    }
+    .ui-redesign .doctor-picker[data-open='true'] .picker-list li {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.25s var(--studio-ease) calc(var(--k) * 24ms + 40ms),
+        transform 0.45s var(--studio-spring) calc(var(--k) * 24ms + 40ms);
+    }
+    .ui-redesign .picker-value {
+      animation: m-roll 0.4s var(--studio-spring) backwards;
+    }
+
+    @media (max-width: 719px) {
+      /* "Công cụ": từng mục rơi vào lần lượt, mũi tên xoay. */
+      .ui-redesign .tools-menu > summary svg {
+        transition: rotate 0.45s var(--studio-spring);
+      }
+      .ui-redesign .tools-menu[open] > summary svg {
+        rotate: 180deg;
+      }
+      .ui-redesign .tools-menu[open] .tools-menu-list > button {
+        animation: m-item-in 0.45s var(--studio-spring) backwards;
+      }
+      .ui-redesign .tools-menu[open] .tools-menu-list > button:nth-child(2) {
+        animation-delay: 60ms;
+      }
+      .ui-redesign .tools-menu[open] .tools-menu-list > button:nth-child(3) {
+        animation-delay: 120ms;
+      }
+
+      /* Hàng tháng: chữ tháng cuộn lên, nút lún khi chạm. */
+      .ui-redesign .month-roll {
+        display: inline-block;
+        animation: m-roll 0.45s var(--studio-spring) backwards;
+      }
+      .ui-redesign .month-controller button {
+        transition:
+          scale 0.35s var(--studio-spring),
+          background-color 0.2s,
+          border-color 0.2s !important;
+      }
+      .ui-redesign .month-controller button:active {
+        scale: 0.88;
+        transition-duration: 0.08s !important;
+      }
+    }
+  }
+}
+@keyframes m-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
   }
 }

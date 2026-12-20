@@ -1,116 +1,103 @@
 import React, { useState } from 'react';
-import { Doctor } from '../../types';
-import { TrashIcon } from '../icons/TrashIcon';
-import { PlusIcon } from '../icons/PlusIcon';
+import { RotationRoster } from '../../types';
+import { tourLabel } from '../../utils/rotation';
 
-interface DoctorManagerProps {
-  doctors: Doctor[];
+interface Props {
+  roster: RotationRoster;
   onAddDoctor: (name: string, isCtch: boolean) => void;
   onRemoveDoctor: (id: string) => void;
-  onUpdateDoctor: (id: string, updatedDoctor: Partial<Omit<Doctor, 'id'>>) => void;
+  onUpdateDoctor: (id: string, update: { name?: string; isCtch?: boolean }) => void;
 }
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .trim();
 
-const DoctorManager: React.FC<DoctorManagerProps> = ({
-  doctors,
+export default function DoctorManager({
+  roster,
   onAddDoctor,
   onRemoveDoctor,
   onUpdateDoctor,
-}) => {
-  const [newDoctorName, setNewDoctorName] = useState('');
-  const [newDoctorIsCtch, setNewDoctorIsCtch] = useState(false);
+}: Props) {
+  const [query, setQuery] = useState('');
+  const [name, setName] = useState('');
+  const [isCtch, setCtch] = useState(false);
+  const { doctors, tours, tourOrder } = roster;
+  const duplicated = doctors.some((d) => d.name.trim().toLowerCase() === name.trim().toLowerCase());
+  const toursOf = (id: string) =>
+    tourOrder
+      .filter((tourId) => tours.find((t) => t.id === tourId)?.doctorIds.includes(id))
+      .map((tourId) => `Tua ${tourLabel(roster, tourId)}`)
+      .join(', ');
+  const shown = doctors.filter((d) => fold(d.name).includes(fold(query)));
 
-  const handleAddClick = (e: React.FormEvent) => {
+  const add = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newDoctorName.trim()) {
-      onAddDoctor(newDoctorName, newDoctorIsCtch);
-      setNewDoctorName('');
-      setNewDoctorIsCtch(false);
-    }
+    if (!name.trim() || duplicated) return;
+    onAddDoctor(name.trim(), isCtch);
+    setName('');
+    setCtch(false);
+    setQuery('');
   };
 
-  // Calculate doctor counts
-  const totalDoctors = doctors.length;
-  const ctchDoctors = doctors.filter((d) => d.isCtch).length;
-
   return (
-    <div>
-      <h3 className="text-xl font-bold mb-6 text-slate-800 dark:text-slate-200 border-b border-slate-200/60 dark:border-slate-700/60 pb-4 flex items-center gap-3">
-        <span>Danh sách Bác sĩ</span>
-        <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-2.5 py-1 rounded-full">
-          {totalDoctors} - {ctchDoctors} CTCH
-        </span>
-      </h3>
-
-      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 mb-6 custom-scrollbar">
-        {doctors.map((doctor) => (
-          <div
-            key={doctor.id}
-            className="group flex items-center gap-3 p-3 bg-white/50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700/50 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all duration-200"
-          >
-            <input
-              type="text"
-              value={doctor.name}
-              onChange={(e) => onUpdateDoctor(doctor.id, { name: e.target.value })}
-              className="flex-grow bg-transparent border-none focus:ring-0 p-0 text-sm font-medium text-slate-700 dark:text-slate-200 placeholder-slate-400"
-            />
-            <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
-              <input
-                type="checkbox"
-                checked={doctor.isCtch}
-                onChange={(e) => onUpdateDoctor(doctor.id, { isCtch: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-              />
-              <span>Khoa CTCH</span>
-            </label>
-            <button
-              onClick={() => onRemoveDoctor(doctor.id)}
-              className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
-              aria-label={`Remove ${doctor.name}`}
-            >
-              <TrashIcon className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <form
-        onSubmit={handleAddClick}
-        className="pt-4 border-t border-slate-200/60 dark:border-slate-700/60"
-      >
-        <h4 className="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-wider">
-          Thêm bác sĩ mới
-        </h4>
-        <div className="flex items-center gap-3">
-          <div className="flex-grow relative">
-            <input
-              type="text"
-              value={newDoctorName}
-              onChange={(e) => setNewDoctorName(e.target.value)}
-              placeholder="Nhập tên bác sĩ..."
-              className="w-full pl-4 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm"
-            />
-          </div>
-          <label className="flex items-center gap-2 cursor-pointer text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap px-2">
-            <input
-              type="checkbox"
-              checked={newDoctorIsCtch}
-              onChange={(e) => setNewDoctorIsCtch(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            />
-            <span>CTCH</span>
-          </label>
-          <button
-            type="submit"
-            disabled={!newDoctorName.trim()}
-            className="p-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40"
-            aria-label="Thêm bác sĩ"
-          >
-            <PlusIcon className="w-5 h-5" />
-          </button>
-        </div>
+    <div className="doctor-list">
+      <form onSubmit={add} className="doctor-add">
+        <label>
+          Tên bác sĩ mới
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Bs. …" />
+        </label>
+        <label className="doctor-check">
+          <input type="checkbox" checked={isCtch} onChange={(e) => setCtch(e.target.checked)} />
+          Khoa CTCH
+        </label>
+        <button type="submit" disabled={!name.trim() || duplicated}>
+          Thêm bác sĩ
+        </button>
+        {!!name.trim() && duplicated && (
+          <p className="tour-missing">Tên này đã có trong danh sách.</p>
+        )}
       </form>
+      <label>
+        Tìm trong {doctors.length} bác sĩ ({doctors.filter((d) => d.isCtch).length} khoa CTCH)
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      <ul>
+        {shown.map((doctor) => {
+          const assigned = toursOf(doctor.id);
+          return (
+            <li key={doctor.id}>
+              <input
+                aria-label="Tên bác sĩ"
+                value={doctor.name}
+                onChange={(e) => onUpdateDoctor(doctor.id, { name: e.target.value })}
+              />
+              <label className="doctor-check">
+                <input
+                  type="checkbox"
+                  checked={!!doctor.isCtch}
+                  onChange={(e) => onUpdateDoctor(doctor.id, { isCtch: e.target.checked })}
+                />
+                CTCH
+              </label>
+              <span className="doctor-tours">{assigned || 'Chưa vào tua nào'}</span>
+              <button
+                type="button"
+                disabled={!!assigned}
+                title={assigned ? 'Bỏ khỏi tua trước rồi mới xóa được' : undefined}
+                aria-label={`Xóa ${doctor.name}`}
+                onClick={() => onRemoveDoctor(doctor.id)}
+              >
+                Xóa
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {!shown.length && <p className="rotation-note">Không có bác sĩ nào khớp.</p>}
     </div>
   );
-};
-
-export default DoctorManager;
+}

@@ -1,13 +1,4 @@
 import React from 'react';
-import { START_DATE } from '../../constants';
-
-// Helper to get date string in YYYY-MM-DD format using local time components
-const getDateString = (date: Date): string => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
 
 interface GeneralSettingsProps {
   showPkdv: boolean;
@@ -23,7 +14,6 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({
   showAddDoctorShortcut,
   onTogglePkdvVisibility,
   onToggleAddDoctorShortcut,
-  rotationStartDate,
 }) => {
   return (
     <div>
@@ -33,11 +23,6 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({
       </p>
 
       <div className="space-y-4">
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          Điểm neo lịch hiện tại: {rotationStartDate || getDateString(START_DATE)}. Đổi thứ tự qua
-          mục Xoay tua định kỳ, không đổi điểm neo.
-        </p>
-
         {/* PKDV Visibility Toggle */}
         <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700/50">
           <div>

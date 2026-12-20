@@ -133,9 +133,7 @@ export default function RotationDatePicker({ value, min, initialMonth, onChange 
             })}
           </div>
           <p className="rotation-calendar-help">T7, CN: cuối tuần · Ngày bị khóa không thể chọn.</p>
-          <p className="rotation-calendar-help">
-            Chọn ngày rồi bấm “Xem trước” để kiểm tra cảnh báo. Chưa ghi thay đổi.
-          </p>
+          <p className="rotation-calendar-help">Chọn xong sẽ tự xem trước. Chưa ghi thay đổi.</p>
         </div>
       )}
     </div>

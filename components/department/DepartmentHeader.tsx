@@ -4,6 +4,7 @@ import { ArrowRightIcon } from '../icons/ArrowRightIcon';
 import { ChartBarIcon } from '../icons/ChartBarIcon';
 import { DownloadIcon } from '../icons/DownloadIcon';
 import { CalendarIcon } from '../icons/CalendarIcon';
+import { XIcon } from '../icons/XIcon';
 
 interface DepartmentHeaderProps {
   currentDate: Date;
@@ -13,6 +14,9 @@ interface DepartmentHeaderProps {
   onOpenStats: () => void;
   onExportPDF: () => Promise<void>;
   onExportICS: () => void;
+  doctorNames: string[];
+  selectedDoctor: string | null;
+  onSelectDoctor: (doctorName: string | null) => void;
 }
 
 const DepartmentHeader: React.FC<DepartmentHeaderProps> = ({
@@ -23,6 +27,9 @@ const DepartmentHeader: React.FC<DepartmentHeaderProps> = ({
   onOpenStats,
   onExportPDF,
   onExportICS,
+  doctorNames,
+  selectedDoctor,
+  onSelectDoctor,
 }) => {
   const [isExporting, setIsExporting] = useState(false);
 
@@ -53,35 +60,56 @@ const DepartmentHeader: React.FC<DepartmentHeaderProps> = ({
           Hôm nay
         </button>
       )}
+      <div className="dc-doctor-filter">
+        <select
+          className="dc-doctor-picker"
+          aria-label="Xem theo bác sĩ"
+          data-active={selectedDoctor ? 'true' : undefined}
+          value={selectedDoctor ?? ''}
+          onChange={(e) => onSelectDoctor(e.target.value || null)}
+        >
+          <option value="">Tất cả bác sĩ</option>
+          {doctorNames.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        {selectedDoctor && (
+          <button
+            type="button"
+            className="dc-doctor-clear"
+            onClick={() => onSelectDoctor(null)}
+            aria-label="Bỏ chọn bác sĩ"
+            title="Bỏ chọn (Esc)"
+          >
+            <XIcon className="h-4 w-4" strokeWidth={2.5} />
+          </button>
+        )}
+      </div>
       <div className="command-actions">
-        <button
-          onClick={onOpenStats}
-          className="command-icon"
-          aria-label="Xem thống kê"
-          title="Xem thống kê"
-        >
-          <ChartBarIcon className="w-6 h-6" />
+        <button type="button" onClick={onOpenStats} className="dc-tool" aria-label="Xem thống kê">
+          <ChartBarIcon className="h-5 w-5" />
+          <span>Thống kê</span>
         </button>
         <button
+          type="button"
           onClick={onExportICS}
-          className="command-icon"
+          className="dc-tool"
           aria-label="Lưu vào lịch điện thoại"
-          title="Lưu vào lịch điện thoại (.ics)"
         >
-          <CalendarIcon className="w-6 h-6" />
+          <CalendarIcon className="h-5 w-5" />
+          <span>Lưu vào lịch điện thoại</span>
         </button>
         <button
+          type="button"
           onClick={handlePDFExport}
           disabled={isExporting}
-          className="command-icon"
+          className="dc-tool pdf-export-button"
           aria-label="Xuất PDF"
-          title="Xuất ra file PDF"
         >
-          {isExporting ? (
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-slate-900 dark:border-slate-100"></div>
-          ) : (
-            <DownloadIcon className="w-6 h-6" />
-          )}
+          <DownloadIcon className="h-5 w-5" />
+          <span>{isExporting ? 'Đang tạo PDF…' : 'Xuất PDF'}</span>
         </button>
       </div>
     </div>

@@ -7,8 +7,10 @@ import { ChartBarIcon } from '../icons/ChartBarIcon';
 import { DownloadIcon } from '../icons/DownloadIcon';
 import { CalendarIcon } from '../icons/CalendarIcon';
 import { FatigueAlertIcon } from '../icons/FatigueAlertIcon';
+import ToolsMenu from '../common/ToolsMenu';
 
 interface ScheduleHeaderProps {
+  compact?: boolean;
   currentDate: Date;
   selectedDoctor: SelectedDoctor | null;
   selectedShiftDate: Date | null;
@@ -31,6 +33,7 @@ interface ScheduleHeaderProps {
 }
 
 const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
+  compact = false,
   currentDate,
   selectedDoctor,
   selectedShiftDate,
@@ -83,6 +86,125 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
     }
   };
 
+  const actions = (
+    <div className="command-actions">
+      <ScheduleCommandPalette
+        commands={[
+          ...doctorNames.map((name) => ({
+            id: `person-${name}`,
+            label: name,
+            detail: 'Đánh dấu các ca trong tháng',
+            run: () => onDoctorQueryChange(name),
+          })),
+          { id: 'previous', label: 'Tháng trước', detail: 'Điều hướng lịch', run: onPrevMonth },
+          { id: 'next', label: 'Tháng sau', detail: 'Điều hướng lịch', run: onNextMonth },
+          ...(onToday
+            ? [{ id: 'today', label: 'Hôm nay', detail: 'Trở về tháng hiện tại', run: onToday }]
+            : []),
+          ...(onOpenMySchedule
+            ? [
+                {
+                  id: 'personal',
+                  label: 'Ca của tôi',
+                  detail: 'Xem lịch cá nhân',
+                  run: onOpenMySchedule,
+                },
+              ]
+            : []),
+          { id: 'stats', label: 'Thống kê', detail: 'Xem phân bố ca trực', run: onOpenStats },
+          {
+            id: 'ics',
+            label: 'Lưu vào lịch điện thoại',
+            detail: 'Xuất lịch ICS',
+            run: onExportICS,
+          },
+          {
+            id: 'pdf',
+            label: 'Xuất PDF',
+            detail: 'Tạo bản lịch để tải về',
+            run: () => {
+              void handlePDFExport();
+            },
+          },
+          {
+            id: 'clear',
+            label: 'Xem toàn bộ lịch',
+            detail: 'Xóa tìm kiếm',
+            run: () => onDoctorQueryChange(''),
+          },
+        ]}
+      />
+      {onOpenMySchedule && (
+        <button
+          type="button"
+          onClick={onOpenMySchedule}
+          className="my-schedule-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-teal-600/40 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:border-teal-600/60 dark:text-teal-200 font-extrabold text-xs sm:text-sm hover:bg-teal-100 dark:hover:bg-teal-900/80 transition-colors shadow-xs"
+          aria-label="Mở Lịch của tôi"
+          title="Xem lịch trực cá nhân của tôi"
+        >
+          <CalendarIcon className="h-4 w-4" />
+          <span className="max-w-[120px] truncate">
+            {myDoctorName ? myDoctorName : 'Lịch của tôi'}
+          </span>
+        </button>
+      )}
+      <ToolsMenu busy={isExporting}>
+        <button
+          type="button"
+          onClick={onOpenStats}
+          className="tools-item"
+          aria-label="Xem thống kê"
+        >
+          <ChartBarIcon className="h-5 w-5" />
+          <span>Thống kê</span>
+        </button>
+        <button
+          type="button"
+          onClick={onExportICS}
+          className="tools-item"
+          aria-label="Lưu vào lịch điện thoại"
+        >
+          <CalendarIcon className="h-5 w-5" />
+          <span>Lưu vào lịch điện thoại</span>
+        </button>
+        <button
+          type="button"
+          onClick={handlePDFExport}
+          disabled={isExporting}
+          className="tools-item pdf-export-button"
+          data-export-state={isExporting ? 'busy' : exportResult}
+          aria-busy={isExporting}
+          aria-label={
+            isExporting
+              ? 'Đang tạo PDF'
+              : exportResult === 'success'
+                ? 'Đã tạo PDF'
+                : exportResult === 'error'
+                  ? 'Thử xuất PDF lại'
+                  : 'Xuất PDF'
+          }
+        >
+          {exportResult === 'success' ? (
+            <svg className="pdf-success-check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+          ) : (
+            <DownloadIcon className="h-5 w-5" />
+          )}
+          <span>
+            {isExporting
+              ? 'Đang tạo PDF…'
+              : exportResult === 'success'
+                ? 'Đã tạo PDF'
+                : exportResult === 'error'
+                  ? 'Thử xuất PDF lại'
+                  : 'Xuất PDF'}
+          </span>
+        </button>
+      </ToolsMenu>
+    </div>
+  );
+
   return (
     <section className="schedule-command-bar" aria-label="Điều khiển lịch tháng">
       <div className="month-controller">
@@ -95,7 +217,12 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
           <ArrowLeftIcon className="h-5 w-5" />
         </button>
         <h2 className="month-title">
-          Tháng {currentDate.getMonth() + 1}, {currentDate.getFullYear()}
+          <span
+            key={`${currentDate.getFullYear()}-${currentDate.getMonth()}`}
+            className="month-roll"
+          >
+            Tháng {currentDate.getMonth() + 1}, {currentDate.getFullYear()}
+          </span>
         </h2>
         <button type="button" onClick={onNextMonth} className="command-icon" aria-label="Tháng sau">
           <ArrowRightIcon className="h-5 w-5" />
@@ -107,45 +234,51 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
         )}
       </div>
 
-      <div className="doctor-search-group flex items-center gap-1.5">
-        <label className="doctor-search">
-          <span className="sr-only">Tìm bác sĩ trong lịch tháng</span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="m16 16 4 4" strokeLinecap="round" />
-          </svg>
-          <input
-            type="search"
-            value={doctorQuery}
-            onChange={(event) => onDoctorQueryChange(event.target.value)}
-            list="schedule-doctor-names"
-            placeholder="Tìm bác sĩ trong lịch tháng…"
-          />
-          <datalist id="schedule-doctor-names">
-            {doctorNames.map((name) => (
-              <option value={name} key={name} />
-            ))}
-          </datalist>
-        </label>
-        {doctorQuery && (
-          <button
-            type="button"
-            onClick={() => onDoctorQueryChange('')}
-            className="px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-xs shrink-0 flex items-center gap-1"
-            title="Xóa tiêu điểm, trở lại xem toàn bộ lịch"
-            aria-label="Trở lại xem toàn bộ lịch"
-          >
-            <span>✕</span>
-            <span className="hidden sm:inline">Trở lại</span>
-          </button>
-        )}
-      </div>
+      {(!compact || doctorQuery) && (
+        <div className="doctor-search-group flex items-center gap-1.5">
+          {!compact && (
+            <label className="doctor-search">
+              <span className="sr-only">Tìm bác sĩ trong lịch tháng</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" strokeLinecap="round" />
+              </svg>
+              <input
+                type="search"
+                value={doctorQuery}
+                onChange={(event) => onDoctorQueryChange(event.target.value)}
+                list="schedule-doctor-names"
+                placeholder="Tìm bác sĩ…"
+              />
+              <datalist id="schedule-doctor-names">
+                {doctorNames.map((name) => (
+                  <option value={name} key={name} />
+                ))}
+              </datalist>
+            </label>
+          )}
+          {doctorQuery && (
+            <button
+              type="button"
+              onClick={() => onDoctorQueryChange('')}
+              className="px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-xs shrink-0 flex items-center gap-1"
+              title="Xóa tiêu điểm, trở lại xem toàn bộ lịch"
+              aria-label="Trở lại xem toàn bộ lịch"
+            >
+              <span>✕</span>
+              <span className={compact ? '' : 'hidden sm:inline'}>
+                {compact ? `Đang tìm: ${doctorQuery}` : 'Trở lại'}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
 
       {(postDutyWarningCount > 0 || fatigueWarningCount > 0) && (
         <div
@@ -191,115 +324,17 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
         </button>
       )}
 
-      <div className="command-actions">
-        <ScheduleCommandPalette
-          commands={[
-            ...doctorNames.map((name) => ({
-              id: `person-${name}`,
-              label: name,
-              detail: 'Đánh dấu các ca trong tháng',
-              run: () => onDoctorQueryChange(name),
-            })),
-            { id: 'previous', label: 'Tháng trước', detail: 'Điều hướng lịch', run: onPrevMonth },
-            { id: 'next', label: 'Tháng sau', detail: 'Điều hướng lịch', run: onNextMonth },
-            ...(onToday
-              ? [{ id: 'today', label: 'Hôm nay', detail: 'Trở về tháng hiện tại', run: onToday }]
-              : []),
-            ...(onOpenMySchedule
-              ? [
-                  {
-                    id: 'personal',
-                    label: 'Ca của tôi',
-                    detail: 'Xem lịch cá nhân',
-                    run: onOpenMySchedule,
-                  },
-                ]
-              : []),
-            { id: 'stats', label: 'Thống kê', detail: 'Xem phân bố ca trực', run: onOpenStats },
-            {
-              id: 'ics',
-              label: 'Lưu vào lịch điện thoại',
-              detail: 'Xuất lịch ICS',
-              run: onExportICS,
-            },
-            {
-              id: 'pdf',
-              label: 'Xuất PDF',
-              detail: 'Tạo bản lịch để tải về',
-              run: () => {
-                void handlePDFExport();
-              },
-            },
-            {
-              id: 'clear',
-              label: 'Xem toàn bộ lịch',
-              detail: 'Xóa tìm kiếm',
-              run: () => onDoctorQueryChange(''),
-            },
-          ]}
-        />
-        {onOpenMySchedule && (
-          <button
-            type="button"
-            onClick={onOpenMySchedule}
-            className="my-schedule-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-teal-600/40 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:border-teal-600/60 dark:text-teal-200 font-extrabold text-xs sm:text-sm hover:bg-teal-100 dark:hover:bg-teal-900/80 transition-colors shadow-xs"
-            aria-label="Mở Lịch của tôi"
-            title="Xem lịch trực cá nhân của tôi"
-          >
-            <CalendarIcon className="h-4 w-4" />
-            <span className="max-w-[120px] truncate">
-              {myDoctorName ? myDoctorName : 'Lịch của tôi'}
-            </span>
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onOpenStats}
-          className="command-icon"
-          aria-label="Xem thống kê"
-          title="Xem thống kê"
-        >
-          <ChartBarIcon className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          onClick={onExportICS}
-          className="command-icon"
-          aria-label="Lưu vào lịch điện thoại"
-          title="Lưu vào lịch điện thoại (.ics)"
-        >
-          <CalendarIcon className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          onClick={handlePDFExport}
-          disabled={isExporting}
-          className="command-icon pdf-export-button"
-          data-export-state={isExporting ? 'busy' : exportResult}
-          aria-busy={isExporting}
-          aria-label={
-            isExporting
-              ? 'Đang tạo PDF'
-              : exportResult === 'success'
-                ? 'Đã tạo PDF'
-                : exportResult === 'error'
-                  ? 'Thử xuất PDF lại'
-                  : 'Xuất PDF'
-          }
-          title={
-            isExporting ? 'Đang tạo PDF' : exportResult === 'success' ? 'Đã tạo PDF' : 'Xuất PDF'
-          }
-        >
-          {exportResult === 'success' ? (
-            <svg className="pdf-success-check" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 12 4 4L19 6" />
-            </svg>
-          ) : (
-            <DownloadIcon className="h-5 w-5" />
-          )}
-        </button>
-      </div>
-      {personalStrip}
+      {compact ? (
+        <div className="compact-toolbar">
+          {personalStrip}
+          {actions}
+        </div>
+      ) : (
+        <>
+          {actions}
+          {personalStrip}
+        </>
+      )}
       {exportResult === 'error' && (
         <p className="pdf-export-feedback" role="alert">
           Chưa tạo được PDF. Hãy thử lại bằng nút xuất lịch.

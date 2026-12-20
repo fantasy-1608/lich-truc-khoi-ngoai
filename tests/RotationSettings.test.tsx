@@ -18,10 +18,24 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
+const PREVIEWED = 'Đã xem trước từ dữ liệu online. Chưa ghi thay đổi.';
+function removeLastOfFirstTour() {
+  const first = config.baseline.tours.find((t) => t.id === config.baseline.tourOrder[0])!;
+  fireEvent.click(screen.getAllByRole('button', { name: /khỏi tua/ })[first.doctorIds.length - 1]);
+}
+const openSwap = () => fireEvent.click(screen.getByRole('button', { name: /^Xoay tua 3 tháng/ }));
 function chooseDate(date: string) {
   fireEvent.click(screen.getByRole('button', { name: /^Ngày áp dụng/ }));
-  if (date.startsWith('2026-12'))
-    fireEvent.click(screen.getByRole('button', { name: 'Tháng sau' }));
+  // Lịch mở ở tháng đang chọn; bấm lùi/tới cho đến đúng tháng cần.
+  const wanted = Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+  for (let i = 0; i < 12; i++) {
+    const [, m, y] = screen.getByText(/^Tháng \d+, \d{4}$/).textContent!.match(/(\d+), (\d+)/)!;
+    const shown = Number(y) * 12 + Number(m);
+    if (shown === wanted) break;
+    fireEvent.click(
+      screen.getByRole('button', { name: shown < wanted ? 'Tháng sau' : 'Tháng trước' }),
+    );
+  }
   const label = new Date(`${date}T00:00:00`).toLocaleDateString('vi-VN', {
     weekday: 'long',
     day: 'numeric',
@@ -38,9 +52,9 @@ async function preview(
   vi.mocked(loadBaseScheduleData).mockResolvedValue({ data: base, updatedAt: 'base-stamp' });
   vi.mocked(loadMonthScheduleData).mockResolvedValue({ data: null, updatedAt: null });
   render(<RotationSettings config={config} canWrite={canWrite} onApply={onApply} />);
+  openSwap();
   chooseDate(date);
-  fireEvent.click(screen.getByRole('button', { name: /^Xem trước$/ }));
-  await screen.findByText('Đã xem trước từ dữ liệu online. Chưa ghi thay đổi.');
+  await screen.findByText(PREVIEWED);
   return onApply;
 }
 describe('rotation settings safety', () => {
@@ -65,15 +79,11 @@ describe('rotation settings safety', () => {
     vi.mocked(loadMonthScheduleData).mockResolvedValue({ data: null, updatedAt: null });
     const save = vi.fn().mockResolvedValue(undefined);
     render(<RotationSettings config={changed} canWrite onApply={save} />);
-    fireEvent.change(screen.getByLabelText('Loại thay đổi'), { target: { value: 'members' } });
     chooseDate('2026-11-01');
-    fireEvent.click(screen.getAllByRole('button', { name: /Sửa thành viên/ })[0]);
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm bác sĩ vào tua' }));
-    fireEvent.change(screen.getByRole('combobox', { name: /Bác sĩ vị trí 5/ }), {
+    fireEvent.change(screen.getAllByRole('combobox', { name: /Thêm bác sĩ vào tua/ })[0], {
       target: { value: removed },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Xem trước' }));
-    await screen.findByText('Đã xem trước từ dữ liệu online. Chưa ghi thay đổi.');
+    await screen.findByText(PREVIEWED);
     fireEvent.click(screen.getByRole('button', { name: 'Áp dụng từ 1/11/2026' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save.mock.calls[0][0].roster).toEqual(changed.baseline);
@@ -87,17 +97,13 @@ describe('rotation settings safety', () => {
     const save = vi.fn().mockResolvedValue(undefined);
     const original = structuredClone(config);
     render(<RotationSettings config={config} canWrite onApply={save} />);
-    fireEvent.change(screen.getByLabelText('Loại thay đổi'), { target: { value: 'members' } });
-    fireEvent.click(screen.getAllByRole('button', { name: /Sửa thành viên/ })[0]);
     const firstTour = config.baseline.tours.find((t) => t.id === config.baseline.tourOrder[0])!;
-    fireEvent.click(screen.getAllByRole('button', { name: 'Xoá bác sĩ khỏi tua' }).at(-1)!);
+    removeLastOfFirstTour();
     chooseDate('2026-11-06');
-    fireEvent.click(screen.getByRole('button', { name: 'Xem trước' }));
-    await screen.findByText('Đã xem trước từ dữ liệu online. Chưa ghi thay đổi.');
+    await screen.findByText(PREVIEWED);
     chooseDate('2026-11-08');
     expect(screen.queryByRole('button', { name: /Áp dụng từ/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Xem trước' }));
-    await screen.findByText('Đã xem trước từ dữ liệu online. Chưa ghi thay đổi.');
+    await screen.findByText(PREVIEWED);
     expect(save).not.toHaveBeenCalled();
     const exception = screen.queryByLabelText('Cho phép áp dụng dù có trực hai ngày liên tiếp');
     if (exception) {
@@ -118,20 +124,81 @@ describe('rotation settings safety', () => {
     expect(config).toEqual(original);
     await screen.findByText('Đã lưu online và đọc lại phiên bản thành công.');
   });
-  it('shows a fixed upcoming month and selecting a date never writes', () => {
+  it('treats the baseline month as already rotated and never writes on selection', () => {
     const save = vi.fn();
     render(<RotationSettings config={config} canWrite onApply={save} />);
-    expect(screen.getByLabelText('Tháng sắp xoay tua')).toHaveTextContent('Tháng 11, 2026');
-    expect(document.querySelector('input[type="month"]')).toBeNull();
-    chooseDate('2026-12-02');
-    expect(screen.getByLabelText('Tháng sắp xoay tua')).toHaveTextContent('Tháng 11, 2026');
+    expect(screen.getByRole('button', { name: /^Xoay tua 3 tháng/ })).toHaveTextContent(
+      'Kỳ tới 2/2027',
+    );
+    openSwap();
+    expect(screen.getByLabelText('Kỳ xoay tới')).toHaveTextContent(
+      'Bs. Tiến đổi lượt với Bs. Thuận',
+    );
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument(); // không còn ô chọn tua mốc
     expect(save).not.toHaveBeenCalled();
   });
-  it('keeps the planned quarter when the effective date slips into the next month', async () => {
+  it('keeps the planned quarter and does not offer a second swap after saving', async () => {
     const save = await preview(true, '2026-12-02');
     fireEvent.click(screen.getByRole('button', { name: 'Áp dụng từ 2/12/2026' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save.mock.calls[0][0].cycleMonth).toBe('2026-11');
+    expect(save.mock.calls[0][0].cycleMonth).toBe('2027-02');
+    await screen.findByText('Đã lưu online và đọc lại phiên bản thành công.');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('button', { name: /Áp dụng từ/ })).not.toBeInTheDocument();
+  });
+  it('does not preview a swap again while one is already scheduled', () => {
+    const changed = structuredClone(config);
+    changed.versions.push({
+      id: 'scheduled-swap',
+      effectiveDate: '2027-02-01',
+      kind: 'swap',
+      roster: changed.baseline,
+      pivotTourId: 'tour-3',
+      partnerTourId: 'tour-1',
+      cycleMonth: '2027-02',
+      createdAt: '2026-10-20T00:00:00Z',
+      createdBy: 'editor',
+    });
+    render(<RotationSettings config={changed} canWrite onApply={vi.fn()} />);
+    openSwap();
+    expect(screen.getByRole('button', { name: /Lên lịch luôn kỳ sau/ })).toHaveTextContent(
+      'tháng 5/2027',
+    );
+    expect(screen.queryByRole('button', { name: /^Ngày áp dụng/ })).not.toBeInTheDocument();
+  });
+  it('keeps doctors in a tour from being deleted and keeps edits across sections', () => {
+    render(<RotationSettings config={config} canWrite onApply={vi.fn()} />);
+    removeLastOfFirstTour();
+    fireEvent.click(screen.getByRole('button', { name: 'Danh sách bác sĩ' }));
+    expect(screen.getByRole('button', { name: 'Xóa Bs. Tòng' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Tên bác sĩ mới'), { target: { value: 'Bs. Thử' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm bác sĩ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thành viên tua' }));
+    fireEvent.change(screen.getAllByRole('combobox', { name: /Thêm bác sĩ vào tua/ })[0], {
+      target: {
+        value: screen.getAllByRole<HTMLOptionElement>('option', { name: 'Bs. Thử' })[0].value,
+      },
+    });
+    expect(screen.getByText('Mới')).toBeInTheDocument();
+  });
+  it('describes a doctor rename as a rename, not as a member swap', async () => {
+    vi.mocked(loadBaseScheduleData).mockResolvedValue({ data: base, updatedAt: 'base-stamp' });
+    vi.mocked(loadMonthScheduleData).mockResolvedValue({ data: null, updatedAt: null });
+    render(<RotationSettings config={config} canWrite onApply={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Danh sách bác sĩ' }));
+    fireEvent.change(screen.getByDisplayValue('Bs. Tân'), { target: { value: 'Bs. Tâm' } });
+    await screen.findByText(PREVIEWED);
+    expect(screen.getByText('Sửa tên: Bs. Tân → Bs. Tâm')).toBeInTheDocument();
+    expect(screen.queryByText(/thêm Bs\. Tâm|bớt Bs\. Tân/)).not.toBeInTheDocument();
+  });
+  it('reports unsaved member edits so leaving settings can be confirmed', () => {
+    const dirty = vi.fn();
+    render(<RotationSettings config={config} canWrite onApply={vi.fn()} onDirtyChange={dirty} />);
+    expect(dirty).toHaveBeenLastCalledWith(false);
+    removeLastOfFirstTour();
+    expect(dirty).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ thay đổi' }));
+    expect(dirty).toHaveBeenLastCalledWith(false);
   });
   it('blocks consecutive duties until reason and separate confirmation are provided', async () => {
     const save = await preview();
@@ -170,6 +237,6 @@ describe('rotation settings safety', () => {
   it('locks November effective dates and starts at December 1 when today is in November 2026', () => {
     vi.setSystemTime(new Date('2026-11-05T23:15:00+07:00'));
     render(<RotationSettings config={config} canWrite onApply={vi.fn()} />);
-    expect(screen.getByText(/Chọn ngày từ 1\/12\/2026/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Ngày áp dụng/ })).toHaveTextContent('1/12/2026');
   });
 });

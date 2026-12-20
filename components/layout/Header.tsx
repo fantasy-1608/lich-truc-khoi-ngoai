@@ -162,7 +162,10 @@ const Header: React.FC<HeaderProps> = ({
             aria-label="Điều hướng cài đặt"
             className="ml-auto flex shrink-0 items-center gap-1.5"
           >
-            <ThemeToggle />
+            {/* Điện thoại: nút sáng/tối nằm trong Cài đặt cho đỡ chật. */}
+            <span className="hidden sm:contents">
+              <ThemeToggle />
+            </span>
             {showEditLock && onToggleEditLock && (
               <button
                 type="button"
@@ -204,6 +207,11 @@ const Header: React.FC<HeaderProps> = ({
           }}
           onKeyDown={handleMobileTabKeyDown}
         >
+          <span
+            className="mobile-nav-pill"
+            aria-hidden="true"
+            style={{ '--i': view === View.HOLIDAY_SCHEDULE ? 1 : 0 } as React.CSSProperties}
+          />
           {MOBILE_TAB_CONFIG.map((tab) => {
             const isSelected =
               tab.id === View.SCHEDULE

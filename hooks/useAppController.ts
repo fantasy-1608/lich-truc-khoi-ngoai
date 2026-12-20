@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useTransition } from 'react';
+import { useCallback, useRef, useEffect, useState, useTransition } from 'react';
 import { View } from '../types';
 import { useScheduleData } from './useScheduleData';
 import { useToast } from './useToast';
@@ -24,6 +24,10 @@ export const useAppController = () => {
   const [showMobileEditNotice, setShowMobileEditNotice] = useState(false);
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
   const [hasEditorAccess, setHasEditorAccess] = useState(false);
+  const unsavedSettingsRef = useRef(false);
+  const setUnsavedSettings = useCallback((dirty: boolean) => {
+    unsavedSettingsRef.current = dirty;
+  }, []);
 
   const { toasts, showToast, hideToast } = useToast();
   const auth = useSupabaseAuth();
@@ -70,6 +74,12 @@ export const useAppController = () => {
   const changeView = useCallback(
     (newView: View) => {
       if (view === newView) return;
+      if (
+        view === View.SETTINGS &&
+        unsavedSettingsRef.current &&
+        !window.confirm('Thay đổi tua chưa được Áp dụng. Rời màn hình và bỏ thay đổi?')
+      )
+        return;
       setContentVisible(false);
       setTimeout(() => {
         startTransition(() => {
@@ -169,5 +179,6 @@ export const useAppController = () => {
 
     // For SettingsView
     lastScheduleView,
+    setUnsavedSettings,
   };
 };

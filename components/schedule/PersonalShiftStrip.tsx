@@ -1,9 +1,11 @@
 import React from 'react';
+import DoctorPicker from './DoctorPicker';
 import { ScheduleCalendarDay } from '../../types';
 import { CalendarIcon } from '../icons/CalendarIcon';
 import { ArrowRightIcon } from '../icons/ArrowRightIcon';
 
 interface Props {
+  compact?: boolean;
   doctorNames: string[];
   selectedName: string;
   onSelectName: (name: string) => void;
@@ -15,6 +17,7 @@ interface Props {
 }
 
 export default function PersonalShiftStrip({
+  compact = false,
   doctorNames,
   selectedName,
   onSelectName,
@@ -27,6 +30,7 @@ export default function PersonalShiftStrip({
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const upcoming = days.find((day) => day.date >= today);
+  const upcomingLabel = upcoming && `${upcoming.date.getDate()}/${upcoming.date.getMonth() + 1}`;
   return (
     <section
       className="personal-shift-strip"
@@ -37,29 +41,35 @@ export default function PersonalShiftStrip({
         <span className="personal-mark" aria-hidden="true">
           <CalendarIcon className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
-        <label htmlFor="personal-roster-name">
-          <strong className={selectedName ? 'hidden sm:inline' : ''}>Ca của tôi</strong>
-          <select
-            id="personal-roster-name"
-            value={selectedName}
-            onChange={(event) => onSelectName(event.target.value)}
-          >
-            <option value="">Chọn tên của bạn</option>
-            {selectedName && !doctorNames.includes(selectedName) && (
-              <option value={selectedName}>{selectedName}</option>
-            )}
-            {doctorNames.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {compact ? (
+          <DoctorPicker names={doctorNames} value={selectedName} onChange={onSelectName} />
+        ) : (
+          <label htmlFor="personal-roster-name">
+            <strong className={selectedName ? 'hidden sm:inline' : ''}>Ca của tôi</strong>
+            <select
+              id="personal-roster-name"
+              value={selectedName}
+              onChange={(event) => onSelectName(event.target.value)}
+            >
+              <option value="">Chọn tên của bạn</option>
+              {selectedName && !doctorNames.includes(selectedName) && (
+                <option value={selectedName}>{selectedName}</option>
+              )}
+              {doctorNames.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <div className={`personal-summary ${selectedName ? '' : 'is-empty-hint'}`} role="status">
         {selectedName ? (
           <>
-            <strong>{days.length} ca</strong>
+            <strong key={`${selectedName}-${days.length}`} className="count-roll">
+              {days.length} ca
+            </strong>
             <span className="hidden sm:inline">trong tháng đang xem</span>
           </>
         ) : (
@@ -74,27 +84,26 @@ export default function PersonalShiftStrip({
         >
           <span>
             <span className="sm:hidden">Tiếp:</span>
-            <span className="hidden sm:inline">Ca sắp tới</span>{' '}
-            <strong>
-              {upcoming.date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}
-            </strong>
+            <span className="hidden sm:inline">Ca sắp tới</span> <strong>{upcomingLabel}</strong>
           </span>
           <ArrowRightIcon className="h-4 w-4" />
         </button>
       )}
       <div className="personal-actions">
-        <button
-          type="button"
-          className="personal-spotlight"
-          aria-pressed={active && !!selectedName}
-          aria-label="Đánh dấu ca của tôi"
-          disabled={!selectedName}
-          onClick={onToggle}
-        >
-          <span className="spotlight-dot" aria-hidden="true" />
-          <span className="sm:hidden">Đánh dấu</span>
-          <span className="hidden sm:inline">Đánh dấu ca của tôi</span>
-        </button>
+        {!compact && (
+          <button
+            type="button"
+            className="personal-spotlight"
+            aria-pressed={active && !!selectedName}
+            aria-label="Đánh dấu ca của tôi"
+            disabled={!selectedName}
+            onClick={onToggle}
+          >
+            <span className="spotlight-dot" aria-hidden="true" />
+            <span className="sm:hidden">Đánh dấu</span>
+            <span className="hidden sm:inline">Đánh dấu ca của tôi</span>
+          </button>
+        )}
         <button
           type="button"
           className="personal-detail"

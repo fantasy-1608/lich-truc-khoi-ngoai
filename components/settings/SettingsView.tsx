@@ -6,6 +6,7 @@ import { ScheduleMonthStorageData } from '../../services/scheduleStorage';
 import GeneralSettings from './GeneralSettings';
 
 import DataManager from './DataManager';
+import ThemeToggle from '../common/ThemeToggle';
 
 interface SettingsViewProps {
   rotationConfig: RotationConfig;
@@ -35,6 +36,7 @@ interface SettingsViewProps {
   onImportData: (data: ImportData, onSuccess?: () => void) => void;
   dataToExport: ImportData;
   onDone: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
   showToast: (message: string, type: ToastType) => void;
 }
 
@@ -42,20 +44,10 @@ const SettingsView: React.FC<SettingsViewProps> = (props) => {
   const { onDone, showToast, ...restProps } = props;
 
   return (
-    <div className="settings-workspace max-w-7xl mx-auto pb-12">
-      <div className="flex justify-between items-center mb-8 px-4">
-        <div>
-          <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-            Cài đặt
-          </h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
-            Quản lý bác sĩ, tua trực và dữ liệu hệ thống
-          </p>
-        </div>
-        <button
-          onClick={onDone}
-          className="px-6 py-2.5 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/30 transition-all shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 active:scale-95"
-        >
+    <div className="settings-workspace max-w-7xl mx-auto pb-12 px-4">
+      <div className="flex justify-between items-center gap-4 mb-4">
+        <h2 className="text-2xl font-bold tracking-tight">Cài đặt</h2>
+        <button type="button" onClick={onDone} className="settings-done">
           Hoàn tất
         </button>
       </div>
@@ -64,26 +56,32 @@ const SettingsView: React.FC<SettingsViewProps> = (props) => {
         config={props.rotationConfig}
         canWrite={props.canWrite}
         onApply={props.onApplyRotation}
-      />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-        <div className="glass-card p-6">
-          <GeneralSettings
-            showPkdv={restProps.showPkdv}
-            showAddDoctorShortcut={restProps.showAddDoctorShortcut}
-            onTogglePkdvVisibility={restProps.onTogglePkdvVisibility}
-            onToggleAddDoctorShortcut={restProps.onToggleAddDoctorShortcut}
-            rotationStartDate={restProps.rotationStartDate}
-            onSetRotationStartDate={restProps.onSetRotationStartDate}
-          />
+        onDirtyChange={props.onDirtyChange}
+      >
+        <div className="flex items-center justify-between gap-3 py-2 sm:hidden">
+          <span className="font-bold">Giao diện sáng / tối</span>
+          <ThemeToggle />
         </div>
-        <div className="glass-card p-6">
-          <DataManager
-            onImport={restProps.onImportData}
-            dataToExport={restProps.dataToExport}
-            showToast={showToast}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="settings-box">
+            <GeneralSettings
+              showPkdv={restProps.showPkdv}
+              showAddDoctorShortcut={restProps.showAddDoctorShortcut}
+              onTogglePkdvVisibility={restProps.onTogglePkdvVisibility}
+              onToggleAddDoctorShortcut={restProps.onToggleAddDoctorShortcut}
+              rotationStartDate={restProps.rotationStartDate}
+              onSetRotationStartDate={restProps.onSetRotationStartDate}
+            />
+          </div>
+          <div className="settings-box">
+            <DataManager
+              onImport={restProps.onImportData}
+              dataToExport={restProps.dataToExport}
+              showToast={showToast}
+            />
+          </div>
         </div>
-      </div>
+      </RotationSettings>
     </div>
   );
 };

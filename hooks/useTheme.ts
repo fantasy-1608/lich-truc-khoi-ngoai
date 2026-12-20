@@ -18,6 +18,14 @@ export const useTheme = () => {
     }
   }, [theme]);
 
+  // Có hai nút sáng/tối (thanh trên và Cài đặt): giữ hai nút cùng trạng thái.
+  useEffect(() => {
+    const sync = () =>
+      setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    window.addEventListener('themechange', sync);
+    return () => window.removeEventListener('themechange', sync);
+  }, []);
+
   const toggleTheme = () => {
     setTheme((prevTheme) => {
       const newTheme = prevTheme === 'light' ? 'dark' : 'light';
@@ -27,6 +35,7 @@ export const useTheme = () => {
         document.documentElement.classList.remove('dark');
       }
       localStorage.setItem('theme', newTheme);
+      queueMicrotask(() => window.dispatchEvent(new Event('themechange')));
       return newTheme;
     });
   };

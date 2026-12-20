@@ -70,6 +70,7 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
   const [isICSModalOpen, setIsICSModalOpen] = useState(false);
   const [hoveredDoctor, setHoveredDoctor] = useState<string | null>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
   const [selectedMobileWeekId, setSelectedMobileWeekId] = useState<string>('');
   const mobileWeekTablistRef = useRef<HTMLDivElement>(null);
 
@@ -89,6 +90,33 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
   const ctchDoctors = useMemo(() => {
     return allDoctors.filter((doc) => doc.isCtch).sort((a, b) => a.name.localeCompare(b.name));
   }, [allDoctors]);
+
+  // Danh sách chọn: mọi người có mặt trong tháng đang xem (trực chính hoặc được phân công)
+  const monthDoctorNames = useMemo(() => {
+    const names = new Set<string>();
+    calendarGrid
+      .filter((day) => day.isCurrentMonth)
+      .forEach((day) => {
+        getDoctorsForDate(day.date)?.forEach((name) => names.add(name));
+        Object.values(departmentAssignments[getDateString(day.date)] || {}).forEach((docs) =>
+          docs?.forEach((name) => names.add(name)),
+        );
+      });
+    if (selectedDoctor) names.add(selectedDoctor);
+    return [...names].sort((a, b) => a.localeCompare(b, 'vi'));
+  }, [calendarGrid, departmentAssignments, getDoctorsForDate, selectedDoctor]);
+
+  const toggleSelectedDoctor = (name: string) =>
+    setSelectedDoctor((current) => (current === name ? null : name));
+
+  useEffect(() => {
+    if (!selectedDoctor || editing) return;
+    const clearOnEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedDoctor(null);
+    };
+    window.addEventListener('keydown', clearOnEscape);
+    return () => window.removeEventListener('keydown', clearOnEscape);
+  }, [selectedDoctor, editing]);
 
   const handleOpenEditor = (e: React.MouseEvent, date: Date, role: DepartmentRole) => {
     setEditing({ date, role, target: e.currentTarget as HTMLElement });
@@ -199,7 +227,10 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
   };
 
   return (
-    <div className="department-roster">
+    <div
+      className="department-roster"
+      data-selecting={(selectedDoctor ?? hoveredDoctor) ? 'true' : undefined}
+    >
       <DepartmentHeader
         currentDate={currentDate}
         onPrevMonth={() =>
@@ -220,12 +251,18 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
           )
         }
         onExportICS={() => setIsICSModalOpen(true)}
+        doctorNames={monthDoctorNames}
+        selectedDoctor={selectedDoctor}
+        onSelectDoctor={setSelectedDoctor}
       />
       <div className="hidden overflow-x-auto sm:block">
         <div className="min-w-[980px] xl:min-w-0">
           <div className="weekday-row grid grid-cols-7">
-            {weekDays.map((day) => (
-              <div key={day} className="weekday-label">
+            {weekDays.map((day, index) => (
+              <div
+                key={day}
+                className={`weekday-label ${index === 5 ? 'is-saturday' : ''} ${index === 6 ? 'is-sunday' : ''}`}
+              >
                 {day}
               </div>
             ))}
@@ -244,8 +281,9 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
                   isHoliday={isHolidayDate(day.date)}
                   viewMode="card"
                   canEdit={canEdit}
-                  hoveredDoctor={hoveredDoctor}
+                  hoveredDoctor={selectedDoctor ?? hoveredDoctor}
                   onHoverDoctor={setHoveredDoctor}
+                  onToggleDoctor={toggleSelectedDoctor}
                   tourName={getTourNameForDate?.(day.date)}
                   tourColor={tourColors?.[getTourNameForDate?.(day.date) || '']}
                 />
@@ -321,8 +359,10 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
             onOpenEditor={handleOpenEditor}
             isHoliday={isHolidayDate(day.date)}
             variant="list"
-            hoveredDoctor={hoveredDoctor}
+            canEdit={canEdit}
+            hoveredDoctor={selectedDoctor ?? hoveredDoctor}
             onHoverDoctor={setHoveredDoctor}
+            onToggleDoctor={toggleSelectedDoctor}
           />
         ))}
       </div>
@@ -332,6 +372,9 @@ const DepartmentScheduleView: React.FC<DepartmentScheduleViewProps> = (props) =>
           departmentAssignments={departmentAssignments}
           allDoctors={allDoctors.filter((d) => d.isCtch).map((d) => d.name)}
           getDoctorsForDate={getDoctorsForDate}
+          isHoliday={isHolidayDate}
+          showPkdv={showPkdv}
+          onApply={canEdit ? onUpdateDepartmentAssignments : undefined}
           onClose={() => setIsStatsModalOpen(false)}
         />
       )}

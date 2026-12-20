@@ -43,6 +43,7 @@ const App: React.FC = () => {
     handleEmailOnlySignIn,
     setShowEditLogin,
     lastScheduleView,
+    setUnsavedSettings,
   } = useAppController();
 
   return (
@@ -187,6 +188,7 @@ const App: React.FC = () => {
                   departmentAssignments: scheduleData.departmentAssignments,
                 }}
                 onDone={() => changeView(lastScheduleView)}
+                onDirtyChange={setUnsavedSettings}
                 showToast={showToast}
               />
             </Suspense>

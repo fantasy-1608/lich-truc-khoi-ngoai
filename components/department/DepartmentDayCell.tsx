@@ -2,6 +2,7 @@ import React from 'react';
 import { CalendarDay, DepartmentRole, DepartmentAssignments } from '../../types';
 import { START_DATE } from '../../constants';
 import { PlusIcon } from '../icons/PlusIcon';
+import { FatigueAlertIcon } from '../icons/FatigueAlertIcon';
 
 // Helper to get date string in YYYY-MM-DD format using local time components
 const getDateString = (date: Date): string => {
@@ -20,6 +21,9 @@ interface RoleAssignmentProps {
   showLabel?: boolean;
   colorTheme?: 'emerald' | 'sky' | 'violet' | 'blue';
   onCallDoctors?: string[];
+  focusedDoctor?: string | null;
+  onToggleDoctor?: (doctorName: string) => void;
+  canEdit?: boolean;
 }
 
 const themeClasses = {
@@ -50,6 +54,9 @@ export const RoleAssignment: React.FC<RoleAssignmentProps> = ({
   showLabel = true,
   colorTheme = 'blue',
   onCallDoctors,
+  focusedDoctor,
+  onToggleDoctor,
+  canEdit = true,
 }) => {
   const doctors = assignments?.[role] || [];
   const isList = variant === 'list';
@@ -57,14 +64,11 @@ export const RoleAssignment: React.FC<RoleAssignmentProps> = ({
 
   return (
     <div
-      className={`group flex ${isList ? 'min-h-[24px] items-center' : 'min-h-[34px] items-center'}`}
+      className={`group flex ${isList ? 'min-h-[24px] items-center' : 'min-h-[34px] items-center'} dc-role`}
+      data-role={role}
     >
       {showLabel && (
-        <span
-          className={`shrink-0 font-semibold text-slate-500 dark:text-slate-400 ${isList ? 'w-24' : 'w-14'}`}
-        >
-          {label}:
-        </span>
+        <span className={`dc-role-label shrink-0 ${isList ? 'mr-2' : 'w-14'}`}>{label}</span>
       )}
       <div className="flex min-w-0 flex-grow flex-wrap items-center gap-1">
         {doctors.length > 0 ? (
@@ -75,9 +79,10 @@ export const RoleAssignment: React.FC<RoleAssignmentProps> = ({
             return (
               <span
                 key={doc}
-                onClick={onEdit}
+                onClick={canEdit ? onEdit : () => onToggleDoctor?.(doc)}
+                data-doctor-focused={focusedDoctor === doc ? 'true' : undefined}
                 title={isDocOnCall ? `${doc} (Trùng trực chính hôm nay)` : doc}
-                className={`font-medium px-1.5 py-0.5 rounded-md text-xs cursor-pointer transition-all-app ${theme.pill} ${
+                className={`tc-name font-medium px-1.5 py-0.5 rounded-md text-xs cursor-pointer transition-all-app ${theme.pill} ${
                   isDocOnCall ? 'ring-1 ring-rose-500 font-semibold' : ''
                 }`}
               >
@@ -91,13 +96,15 @@ export const RoleAssignment: React.FC<RoleAssignmentProps> = ({
         ) : (
           <span className="text-slate-400 dark:text-slate-500 italic text-xs">Chưa có</span>
         )}
-        <button
-          onClick={onEdit}
-          className="sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity ml-1 p-1 rounded-md bg-slate-100 sm:bg-transparent dark:bg-slate-700 sm:dark:bg-transparent hover:bg-slate-200 dark:hover:bg-slate-600"
-          aria-label={`Thêm bác sĩ ${label}`}
-        >
-          <PlusIcon className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${theme.icon}`} />
-        </button>
+        {canEdit && (
+          <button
+            onClick={onEdit}
+            className="sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity ml-1 p-1 rounded-md bg-slate-100 sm:bg-transparent dark:bg-slate-700 sm:dark:bg-transparent hover:bg-slate-200 dark:hover:bg-slate-600"
+            aria-label={`Thêm bác sĩ ${label}`}
+          >
+            <PlusIcon className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${theme.icon}`} />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -114,6 +121,7 @@ interface DepartmentDayCellProps {
   viewMode?: 'default' | 'card';
   hoveredDoctor?: string | null;
   onHoverDoctor?: (doctorName: string | null) => void;
+  onToggleDoctor?: (doctorName: string) => void;
   tourName?: string;
   tourColor?: number;
   canEdit?: boolean;
@@ -130,6 +138,7 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
   viewMode = 'card',
   hoveredDoctor = null,
   onHoverDoctor = () => {},
+  onToggleDoctor = () => {},
   tourName,
   tourColor,
   canEdit = true,
@@ -210,7 +219,9 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
                 {onCallDoctors.map((doctor, docIndex) => (
                   <div
                     key={docIndex}
-                    className="flex min-h-10 items-center gap-2 rounded-lg border border-slate-100 bg-white px-3 text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    onClick={() => onToggleDoctor(doctor)}
+                    data-doctor-focused={hoveredDoctor === doctor ? 'true' : undefined}
+                    className="dc-duty flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-100 bg-white px-3 text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                   >
                     <span className="text-xs font-semibold text-slate-400">{docIndex + 1}</span>
                     <span className="truncate font-medium" title={doctor}>
@@ -233,6 +244,9 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
                   onEdit={(e) => onOpenEditor(e, day.date, 'ungTruc')}
                   variant="list"
                   onCallDoctors={onCallDoctors}
+                  focusedDoctor={hoveredDoctor}
+                  onToggleDoctor={onToggleDoctor}
+                  canEdit={canEdit}
                 />
                 <RoleAssignment
                   role="pkdk"
@@ -241,6 +255,9 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
                   onEdit={(e) => onOpenEditor(e, day.date, 'pkdk')}
                   variant="list"
                   onCallDoctors={onCallDoctors}
+                  focusedDoctor={hoveredDoctor}
+                  onToggleDoctor={onToggleDoctor}
+                  canEdit={canEdit}
                 />
                 {showPkdv && (
                   <RoleAssignment
@@ -250,6 +267,9 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
                     onEdit={(e) => onOpenEditor(e, day.date, 'pkdv')}
                     variant="list"
                     onCallDoctors={onCallDoctors}
+                    focusedDoctor={hoveredDoctor}
+                    onToggleDoctor={onToggleDoctor}
+                    canEdit={canEdit}
                   />
                 )}
               </div>
@@ -261,180 +281,122 @@ const DepartmentDayCell: React.FC<DepartmentDayCellProps> = ({
   }
 
   if (viewMode === 'card') {
-    const roleThemeClasses = {
-      ungTruc: {
-        dot: 'bg-emerald-500',
-        bg: 'bg-emerald-50/70 dark:bg-emerald-950/30',
-        border: 'border-emerald-200 dark:border-emerald-800/60',
-        text: 'text-emerald-800 dark:text-emerald-300',
-        pill: 'text-emerald-950 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-600/50 hover:bg-emerald-200 dark:hover:bg-emerald-900/80',
-      },
-      pkdk: {
-        dot: 'bg-sky-500',
-        bg: 'bg-sky-50/70 dark:bg-sky-950/30',
-        border: 'border-sky-200 dark:border-sky-800/60',
-        text: 'text-sky-800 dark:text-sky-300',
-        pill: 'text-sky-950 dark:text-sky-200 bg-sky-100 dark:bg-sky-950/80 border border-sky-300 dark:border-sky-600/50 hover:bg-sky-200 dark:hover:bg-sky-900/80',
-      },
-      pkdv: {
-        dot: 'bg-violet-500',
-        bg: 'bg-violet-50/70 dark:bg-violet-950/30',
-        border: 'border-violet-200 dark:border-violet-800/60',
-        text: 'text-violet-800 dark:text-violet-300',
-        pill: 'text-violet-950 dark:text-violet-200 bg-violet-100 dark:bg-violet-950/80 border border-violet-300 dark:border-violet-600/50 hover:bg-violet-200 dark:hover:bg-violet-900/80',
-      },
-    };
-
-    const roleInfo = [
-      { role: 'ungTruc' as DepartmentRole, label: 'Ứng trực', theme: roleThemeClasses.ungTruc },
-      { role: 'pkdk' as DepartmentRole, label: 'PKĐK', theme: roleThemeClasses.pkdk },
-      ...(showPkdv
-        ? [{ role: 'pkdv' as DepartmentRole, label: 'PKDV', theme: roleThemeClasses.pkdv }]
-        : []),
+    const roleInfo: { role: DepartmentRole; label: string }[] = [
+      { role: 'ungTruc', label: 'Ứng trực' },
+      { role: 'pkdk', label: 'PKĐK' },
+      ...(showPkdv ? [{ role: 'pkdv' as const, label: 'PKDV' }] : []),
     ];
+    const hasDuty =
+      day.isCurrentMonth &&
+      !isBeforeStartDate &&
+      Boolean(onCallDoctors && onCallDoctors.length > 0);
+    const isTourMatch = Boolean(hoveredDoctor && onCallDoctors?.includes(hoveredDoctor));
 
     return (
       <div
-        className={`
-          relative p-1.5 rounded-xl border transition-all duration-200 flex flex-col min-h-[8rem]
-          ${day.isCurrentMonth ? 'bg-white dark:bg-slate-800' : 'bg-slate-50 dark:bg-slate-900/50'}
-          ${day.isWeekend && day.isCurrentMonth ? 'bg-indigo-50/40 dark:bg-indigo-900/10' : ''}
-          ${day.isToday ? 'border-2 border-blue-500 shadow-md ring-1 ring-blue-500/30' : 'border-slate-200 dark:border-slate-700'}
-          ${isHoliday ? 'ring-2 ring-rose-400 ring-offset-1' : ''}
-          ${isDoctorActiveHere ? 'border-blue-400 dark:border-blue-500 shadow-lg z-10 bg-blue-50/30 dark:bg-blue-950/15 ring-2 ring-blue-500/20' : ''}
-          ${hoveredDoctor && !isDoctorActiveHere ? 'opacity-40' : ''}
-        `}
+        className={`tc-cell ${isHoliday ? 'is-holiday' : ''}`}
+        data-tour-color={hasDuty ? tourColor : undefined}
+        data-current-month={day.isCurrentMonth ? 'true' : 'false'}
+        data-today={day.isToday ? 'true' : 'false'}
+        data-doctor-active={day.isCurrentMonth && isDoctorActiveHere ? 'true' : 'false'}
         id={`department-day-${getDateString(day.date)}`}
       >
-        {/* Top Header Row of Day Card */}
-        <div className="flex items-center justify-between mb-1">
-          {isHoliday ? (
-            <span className="text-xs px-1.5 py-0.5 bg-rose-50 dark:bg-rose-950/80 border border-rose-200 dark:border-rose-500/50 text-rose-950 dark:text-rose-200 rounded-full font-bold">
-              🎊 Lễ
-            </span>
-          ) : (
-            <span />
-          )}
-          <span
-            className={`
-              text-xs sm:text-sm font-bold h-6 w-6 flex items-center justify-center rounded-full
-              ${day.isToday ? 'bg-blue-600 text-white shadow-xs dark:bg-blue-500' : 'text-slate-900 dark:text-slate-100'}
-            `}
-          >
-            {day.date.getDate()}
-          </span>
+        <div className="tc-head">
+          {isHoliday && <span className="tc-holiday">Lễ</span>}
+          <span className="tc-date">{day.date.getDate()}</span>
         </div>
 
-        {/* Content Section */}
-        <div className="flex-grow space-y-1">
-          {/* Trực chính: một dòng tên tua, bấm để xem đủ tên */}
-          {day.isCurrentMonth &&
-            !isBeforeStartDate &&
-            onCallDoctors &&
-            onCallDoctors.length > 0 && (
-              <details
-                open={!tourName}
-                className="department-oncall rounded-md bg-slate-50 px-1.5 py-1 text-xs dark:bg-slate-900/40"
-              >
-                <summary
-                  data-tour-color={
-                    hoveredDoctor && onCallDoctors.includes(hoveredDoctor) ? undefined : tourColor
-                  }
-                  className={`tour-chip cursor-pointer rounded px-1 font-bold sm:text-sm ${
-                    hoveredDoctor && onCallDoctors.includes(hoveredDoctor)
-                      ? 'bg-blue-600 px-1 text-white dark:bg-blue-500'
-                      : 'text-slate-700 dark:text-slate-200'
-                  }`}
-                  title={onCallDoctors.join(', ')}
+        {/* Trực chính: một dòng tên tua, bấm để xem đủ tên */}
+        {hasDuty && onCallDoctors && (
+          <details open={!tourName} className="department-oncall">
+            <summary
+              className={`tc-tour ${isTourMatch ? 'is-match' : ''}`}
+              title={onCallDoctors.join(', ')}
+            >
+              Tua {tourName || onCallDoctors[0]}
+            </summary>
+            <div className="tc-names">
+              {onCallDoctors.map((doc) => (
+                <span
+                  key={doc}
+                  onClick={() => onToggleDoctor(doc)}
+                  onMouseEnter={() => onHoverDoctor(doc)}
+                  onMouseLeave={() => onHoverDoctor(null)}
+                  data-doctor-focused={hoveredDoctor === doc ? 'true' : undefined}
+                  className="tc-name cursor-pointer"
                 >
-                  Tua {tourName || onCallDoctors[0]}
-                </summary>
-                <div className="mt-1 flex flex-wrap gap-x-1 gap-y-0.5 font-semibold leading-relaxed">
-                  {onCallDoctors.map((doc, docIndex) => (
-                    <span
-                      key={doc}
-                      onMouseEnter={() => onHoverDoctor(doc)}
-                      onMouseLeave={() => onHoverDoctor(null)}
-                      className={`whitespace-nowrap rounded px-1 cursor-pointer ${getDoctorHighlightClass(doc, 'text-slate-700 dark:text-slate-200')}`}
-                    >
-                      {doc}
-                      {docIndex < onCallDoctors.length - 1 ? ',' : ''}
-                    </span>
-                  ))}
-                </div>
-              </details>
-            )}
-
-          {day.isCurrentMonth && isBeforeStartDate && (
-            <div className="text-slate-400 dark:text-slate-500 text-center text-xs italic py-2">
-              Chưa bắt đầu
+                  {doc}
+                </span>
+              ))}
             </div>
-          )}
+          </details>
+        )}
 
-          {/* Hoạt động khoa: nhãn nằm trên, tên nằm dưới dùng trọn bề ngang ô */}
-          {day.isCurrentMonth && !isBeforeStartDate && !day.isWeekend && (
-            <div className="space-y-1">
-              {roleInfo.map(({ role, label, theme }) => {
-                const docs = assignments?.[role] || [];
-                // Người chỉ xem không cần thấy việc chưa phân công
-                if (!canEdit && docs.length === 0) return null;
-                return (
-                  <div key={role} className="group relative">
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${theme.dot}`} />
-                      {label}
-                    </div>
-                    <div
-                      className={`flex min-h-[1.5rem] flex-wrap items-center gap-x-1 rounded-md border px-1 py-0.5 text-xs ${theme.bg} ${theme.border} ${theme.text}`}
-                    >
-                      {docs.length > 0 ? (
-                        docs.map((doc, docIndex) => {
-                          const isDocOnCall = onCallDoctors?.some(
-                            (d) => d.trim().toLowerCase() === doc.trim().toLowerCase(),
-                          );
-                          return (
-                            <span
-                              key={doc}
-                              onClick={(e) => onOpenEditor(e, day.date, role)}
-                              onMouseEnter={() => onHoverDoctor(doc)}
-                              onMouseLeave={() => onHoverDoctor(null)}
-                              className={`whitespace-nowrap rounded px-0.5 font-semibold cursor-pointer transition-all duration-200 ${
-                                isDocOnCall ? 'ring-1 ring-rose-500 font-bold' : ''
-                              } ${getDoctorHighlightClass(doc, 'hover:underline')}`}
-                              title={isDocOnCall ? `${doc} (Trùng trực chính hôm nay)` : doc}
-                            >
-                              {doc}
-                              {isDocOnCall && (
-                                <span className="ml-0.5 text-[10px] font-bold text-rose-500">
-                                  ⚠️
-                                </span>
-                              )}
-                              {docIndex < docs.length - 1 ? ',' : ''}
-                            </span>
-                          );
-                        })
-                      ) : (
-                        <span
-                          onClick={(e) => onOpenEditor(e, day.date, role)}
-                          className="cursor-pointer italic text-slate-400 hover:underline dark:text-slate-500"
-                        >
-                          Chưa có
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      onClick={(e) => onOpenEditor(e, day.date, role)}
-                      className="absolute right-0 top-0 rounded p-0.5 transition-opacity hover:bg-slate-200 focus:opacity-100 dark:hover:bg-slate-700 sm:opacity-0 sm:group-hover:opacity-100"
-                      aria-label={`Thêm bác sĩ ${label}`}
-                    >
-                      <PlusIcon className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-                    </button>
+        {day.isCurrentMonth && isBeforeStartDate && <div className="tc-empty">Chưa bắt đầu</div>}
+
+        {day.isCurrentMonth && !isBeforeStartDate && !day.isWeekend && (
+          <div className="dc-roles">
+            {roleInfo.map(({ role, label }) => {
+              const docs = assignments?.[role] || [];
+              // Người chỉ xem không cần thấy việc chưa phân công
+              if (!canEdit && docs.length === 0) return null;
+              return (
+                <div key={role} className="group dc-role" data-role={role}>
+                  <div className="dc-role-head">
+                    <span className="dc-role-label">{label}</span>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={(e) => onOpenEditor(e, day.date, role)}
+                        className="tc-action dc-add"
+                        aria-label={`Thêm bác sĩ ${label}`}
+                      >
+                        <PlusIcon className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                  <div className="tc-names">
+                    {docs.length > 0 ? (
+                      docs.map((doc) => {
+                        const isDocOnCall = onCallDoctors?.some(
+                          (d) => d.trim().toLowerCase() === doc.trim().toLowerCase(),
+                        );
+                        return (
+                          <span
+                            key={doc}
+                            onClick={(e) =>
+                              canEdit ? onOpenEditor(e, day.date, role) : onToggleDoctor(doc)
+                            }
+                            onMouseEnter={() => onHoverDoctor(doc)}
+                            onMouseLeave={() => onHoverDoctor(null)}
+                            data-doctor-focused={hoveredDoctor === doc ? 'true' : undefined}
+                            className="tc-name cursor-pointer"
+                            title={isDocOnCall ? `${doc} (Trùng trực chính hôm nay)` : doc}
+                          >
+                            {doc}
+                            {isDocOnCall && (
+                              <span className="tc-warn dc-clash">
+                                <FatigueAlertIcon className="h-3 w-3" />
+                                Trùng trực
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span
+                        onClick={(e) => onOpenEditor(e, day.date, role)}
+                        className="dc-empty cursor-pointer"
+                      >
+                        Chưa có
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   }

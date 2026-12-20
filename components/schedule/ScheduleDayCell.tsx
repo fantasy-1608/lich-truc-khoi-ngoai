@@ -47,7 +47,6 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const isBeforeStartDate = day.date.getTime() < START_DATE.getTime();
   const isSelectedTour = selectedTourDate?.getTime() === day.date.getTime();
-  const hasTopBadge = day.isModified || isHoliday;
   const hasPostDutyWarning = day.postDutyWarningDoctors.length > 0;
   const hasFatigueWarning = day.fatigueWarningDoctors.some(
     (doctor) => !day.postDutyWarningDoctors.includes(doctor),
@@ -310,22 +309,14 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
     );
   }
 
+  const hasDuty = day.isCurrentMonth && !isBeforeStartDate && Boolean(day.doctors);
+
   return (
     <div
-      className={`
-                relative p-2 rounded-xl border min-h-[130px] sm:min-h-[150px] transition-all duration-300 ease-out group
-                ${
-                  day.isCurrentMonth
-                    ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700/80 hover:border-teal-400 dark:hover:border-teal-500'
-                    : 'bg-slate-100/60 dark:bg-slate-950/60 border-slate-200 dark:border-slate-700/80'
-                }
-                ${day.isWeekend && day.isCurrentMonth ? 'bg-slate-50/50 dark:bg-slate-900/50' : ''}
-                ${day.isToday ? 'ring-2 ring-teal-500 ring-offset-2 dark:ring-offset-slate-900 z-10 today-breathing-ring' : ''}
-                ${isSelectedTour ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900 z-10' : ''}
-                ${isHoliday ? 'ring-2 ring-rose-400 ring-offset-1 z-10' : ''}
-                ${isDoctorActiveHere ? 'border-teal-500 shadow-md ring-2 ring-teal-500/20 dark:border-teal-400 z-10' : ''}
-                ${hoveredDoctor && !isDoctorActiveHere ? 'opacity-50' : ''}
-            `}
+      className={`tc-cell group ${isSelectedTour ? 'is-tour-selected' : ''} ${isHoliday ? 'is-holiday' : ''} ${
+        hoveredDoctor && !isDoctorActiveHere ? 'opacity-50' : ''
+      }`}
+      data-tour-color={hasDuty ? tourColor : undefined}
       role="gridcell"
       aria-label={dateLabel}
       aria-selected={isSelectedTour}
@@ -333,148 +324,105 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
       data-date={dateKey}
       data-current-month={day.isCurrentMonth ? 'true' : 'false'}
       data-weekend={day.isWeekend ? 'true' : 'false'}
-      data-sunday={day.date.getDay() === 0 ? 'true' : 'false'}
-      data-saturday={day.date.getDay() === 6 ? 'true' : 'false'}
       data-today={day.isToday ? 'true' : 'false'}
       data-doctor-active={isDoctorActiveHere ? 'true' : 'false'}
     >
-      {day.isModified && (
-        <button
-          className="reset-override-button absolute top-2 left-2 p-1 rounded-full bg-amber-100 text-amber-600 hover:bg-amber-200 transition-colors z-20 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
-          aria-label={`Khôi phục lịch gốc cho ngày ${day.date.getDate()}`}
-          title="Lịch đã được thay đổi. Nhấp để tùy chỉnh."
-          onClick={(e) => onResetIconClick(e, day.date)}
-        >
-          <StaffChangeIcon className="h-3.5 w-3.5" />
-          <span className="reset-override-label sr-only">Đã chỉnh</span>
-        </button>
-      )}
-      {/* Holiday indicator */}
-      {isHoliday && (
-        <span className="absolute top-1.5 left-1.5 text-xs px-1.5 py-0.5 bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 rounded-full font-medium z-20">
-          🎊 Lễ
-        </span>
-      )}
-      <div className="day-head flex items-start justify-between gap-1 mb-2">
-        {day.isCurrentMonth && !isBeforeStartDate && day.doctors ? (
-          <div className={`flex min-h-7 items-center gap-1 ${hasTopBadge ? 'ml-8' : ''}`}>
-            {showAddDoctorShortcut && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAddDoctorClick(day);
-                }}
-                className="
-                  inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-1.5 text-indigo-700
-                  transition-all duration-150 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1
-                  dark:border-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-300 dark:hover:bg-indigo-900/35
-                  sm:-translate-y-0.5 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:translate-y-0 sm:focus-visible:opacity-100
-                "
-                aria-label={`Thêm bác sĩ trực cho ngày ${day.date.getDate()}`}
-              >
-                <PlusIcon className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline text-xs font-semibold">BS</span>
-              </button>
-            )}
+      <div className="tc-head">
+        <span className="tc-date">{day.date.getDate()}</span>
+        {isHoliday && <span className="tc-holiday">Lễ</span>}
+        <div className="tc-actions">
+          {day.isModified && (
+            <button
+              type="button"
+              className="tc-action is-reset reset-override-button"
+              aria-label={`Khôi phục lịch gốc cho ngày ${day.date.getDate()}`}
+              title="Lịch đã được thay đổi. Nhấp để tùy chỉnh."
+              onClick={(e) => onResetIconClick(e, day.date)}
+            >
+              <StaffChangeIcon className="h-3.5 w-3.5" />
+              <span className="reset-override-label sr-only">Đã chỉnh</span>
+            </button>
+          )}
+          {hasDuty && showAddDoctorShortcut && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddDoctorClick(day);
+              }}
+              className="tc-action is-hover"
+              aria-label={`Thêm bác sĩ trực cho ngày ${day.date.getDate()}`}
+              title="Thêm bác sĩ"
+            >
+              <PlusIcon className="h-3.5 w-3.5" />
+              <span>BS</span>
+            </button>
+          )}
+          {hasDuty && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onRequestClick(day);
               }}
-              className={`
-                inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 text-emerald-700
-                hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1
-                dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300 dark:hover:bg-emerald-900/35
-                transition-all duration-150
-                sm:-translate-y-0.5 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:translate-y-0 sm:focus-visible:opacity-100
-                ${pendingRequestCount > 0 ? 'max-lg:opacity-100 max-lg:translate-y-0' : ''}
-              `}
+              className="tc-action is-hover"
               aria-label={`Gửi yêu cầu trực cho ngày ${day.date.getDate()}`}
               title="Gửi yêu cầu đổi/nghỉ trực"
             >
               <PlusIcon className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline text-xs font-semibold">Yêu cầu</span>
+              <span>Yêu cầu</span>
             </button>
-            {pendingRequestCount > 0 && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (canManageRequests) {
-                    onViewRequestsClick(day);
-                  }
-                }}
-                className={`h-7 min-w-7 rounded-full border px-2 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1 ${
-                  canManageRequests
-                    ? 'bg-amber-500 border-amber-500 text-white hover:bg-amber-600'
-                    : 'bg-amber-100 border-amber-200 text-amber-700 cursor-default'
-                }`}
-                aria-label={
-                  canManageRequests
-                    ? `Xem ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}`
-                    : `Có ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}. Mở khóa để xem chi tiết.`
-                }
-                title={
-                  canManageRequests
-                    ? 'Xem ai đã gửi yêu cầu trong ngày này'
-                    : 'Mở khóa chỉnh sửa để xem ai đã gửi yêu cầu'
-                }
-              >
-                {pendingRequestCount}
-              </button>
-            )}
-          </div>
-        ) : (
-          <span aria-hidden="true" />
-        )}
-        <span
-          className={`
-            text-sm sm:text-base font-bold transition-colors rounded-full w-7 h-7 flex items-center justify-center
-            ${day.isCurrentMonth ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-600 font-medium'}
-            ${day.isToday ? 'bg-teal-600 text-white font-extrabold shadow-sm shadow-teal-500/30 dark:bg-teal-500 dark:text-slate-950' : ''}
-          `}
-        >
-          {day.date.getDate()}
-        </span>
-      </div>
-
-      <div className="day-body space-y-1.5">
-        {day.isCurrentMonth && !isBeforeStartDate && day.doctors ? (
-          <>
-            <div
-              data-tour-color={tourColor}
-              className="day-tour group/tour cursor-pointer my-1.5 flex justify-center"
+          )}
+          {hasDuty && pendingRequestCount > 0 && (
+            <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onTourClick(day);
+                if (canManageRequests) onViewRequestsClick(day);
               }}
-              onKeyDown={(e) => handleKeyDown(e, () => onTourClick(day))}
-              tabIndex={0}
-              role="button"
-              aria-label={`Tua ${day.tourName}. Nhấn để chọn hoán đổi cả tua`}
-              title={`Tua ${day.tourName}. Click để chọn đổi cả tua.`}
+              className={`tc-action is-pending ${canManageRequests ? 'is-manageable' : ''}`}
+              aria-label={
+                canManageRequests
+                  ? `Xem ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}`
+                  : `Có ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}. Mở khóa để xem chi tiết.`
+              }
+              title={
+                canManageRequests
+                  ? 'Xem ai đã gửi yêu cầu trong ngày này'
+                  : 'Mở khóa chỉnh sửa để xem ai đã gửi yêu cầu'
+              }
             >
-              <div
-                className={`inline-flex max-w-full items-center justify-center px-3.5 py-1 rounded-md text-xs sm:text-sm font-extrabold tracking-wide border shadow-xs transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                  isSelectedTour
-                    ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm ring-2 ring-indigo-500/40 dark:bg-indigo-500 dark:border-indigo-400 dark:text-white'
-                    : 'bg-indigo-100/90 border-indigo-300 text-indigo-950 group-hover/tour:bg-indigo-200 group-hover/tour:border-indigo-400 group-hover/tour:shadow-xs dark:bg-indigo-950 dark:border-indigo-500/70 dark:text-indigo-200 dark:group-hover/tour:bg-indigo-900 dark:group-hover/tour:border-indigo-400'
-                }`}
-              >
-                <span className="truncate">Tua {day.tourName}</span>
-              </div>
-            </div>
-            <div className="space-y-1" role="list" aria-label="Danh sách bác sĩ trực">
-              {day.doctors.map((doctor, docIndex) => {
-                const isSelected =
-                  selectedDoctor?.date.getTime() === day.date.getTime() &&
-                  selectedDoctor.doctorIndex === docIndex;
-                const doctorWarning = getDoctorWarning(doctor);
-                return (
+              {pendingRequestCount}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {hasDuty && day.doctors ? (
+        <>
+          <div
+            className="tc-tour"
+            onClick={(e) => {
+              e.stopPropagation();
+              onTourClick(day);
+            }}
+            onKeyDown={(e) => handleKeyDown(e, () => onTourClick(day))}
+            tabIndex={0}
+            role="button"
+            aria-label={`Tua ${day.tourName}. Nhấn để chọn hoán đổi cả tua`}
+            title={`Tua ${day.tourName}. Click để chọn đổi cả tua.`}
+          >
+            <span>Tua {day.tourName}</span>
+          </div>
+          <div className="tc-names" role="list" aria-label="Danh sách bác sĩ trực">
+            {day.doctors.map((doctor, docIndex) => {
+              const isSelected =
+                selectedDoctor?.date.getTime() === day.date.getTime() &&
+                selectedDoctor.doctorIndex === docIndex;
+              const doctorWarning = getDoctorWarning(doctor);
+              return (
+                <React.Fragment key={docIndex}>
                   <div
-                    key={docIndex}
                     onClick={() => onDoctorClick(day, docIndex, doctor)}
                     onKeyDown={(e) => handleKeyDown(e, () => onDoctorClick(day, docIndex, doctor))}
                     onMouseEnter={() => onHoverDoctor(doctor)}
@@ -486,47 +434,25 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
                     aria-label={`${doctor}, bác sĩ số ${docIndex + 1}${doctorWarning ? `, cảnh báo ${doctorWarning.label.toLocaleLowerCase('vi-VN')}` : ''}. Nhấn để chọn hoán đổi`}
                     aria-pressed={isSelected}
                     data-doctor-focused={hoveredDoctor === doctor ? 'true' : undefined}
-                    className={`
-                      relative pl-5 pr-1.5 py-1 rounded-md text-xs sm:text-sm cursor-pointer transition-all duration-150 border
-                      focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1
-                      ${getDoctorRowClass(
-                        doctor,
-                        isSelected,
-                        'bg-white text-slate-900 border-slate-300 hover:border-teal-500 hover:bg-teal-50/60 shadow-xs dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:border-teal-400 dark:hover:bg-slate-700/80',
-                      )}
-                    `}
+                    className={`tc-name ${getDoctorRowClass(doctor, isSelected, '')}`}
                     title={doctorWarning?.title || doctor}
                   >
-                    <span
-                      className="absolute left-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400"
-                      aria-hidden="true"
-                    >
-                      {docIndex + 1}
-                    </span>
-                    <span className="flex min-w-0 items-center gap-1">
-                      <span className="min-w-0 flex-1 truncate font-semibold text-slate-900 dark:text-slate-100">
-                        {doctor}
+                    {doctor}
+                    {doctorWarning && (
+                      <span className={`tc-warn ${doctorWarning.badgeClass}`}>
+                        <FatigueAlertIcon className="h-3 w-3" />
+                        {doctorWarning.label}
                       </span>
-                      {doctorWarning && (
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-xs font-bold ${doctorWarning.badgeClass}`}
-                        >
-                          <FatigueAlertIcon className="h-3 w-3" />
-                          {doctorWarning.label}
-                        </span>
-                      )}
-                    </span>
+                    )}
                   </div>
-                );
-              })}
-            </div>
-          </>
-        ) : day.isCurrentMonth && isBeforeStartDate ? (
-          <div className="text-slate-400/50 dark:text-slate-600 text-center mt-4 text-xs font-medium italic">
-            Chưa có lịch
+                </React.Fragment>
+              );
+            })}
           </div>
-        ) : null}
-      </div>
+        </>
+      ) : day.isCurrentMonth && isBeforeStartDate ? (
+        <div className="tc-empty">Chưa có lịch</div>
+      ) : null}
     </div>
   );
 };

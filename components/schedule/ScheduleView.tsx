@@ -190,6 +190,15 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     }
   });
 
+  // Hướng lướt của danh sách trong ngày: chọn ngày sau thì vào từ phải, ngày trước thì từ trái.
+  const [dayMotion, setDayMotion] = useState({ day: '', dir: 1 });
+  if (dayMotion.day !== selectedMobileDayString) {
+    setDayMotion({
+      day: selectedMobileDayString,
+      dir: selectedMobileDayString < dayMotion.day ? -1 : 1,
+    });
+  }
+
   const handleSelectMyDoctor = (doctorName: string) => {
     setMyDoctorName(doctorName);
     setSelectedMobileWeekId('');
@@ -229,7 +238,9 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     onViewDateChange?.(newDate);
   };
 
-  const handleAnimationEnd = () => {
+  const handleAnimationEnd = (event: React.AnimationEvent) => {
+    // Bỏ qua hiệu ứng của phần tử con (nhãn "Trực"…) nổi lên.
+    if (event.target !== event.currentTarget) return;
     setSlideDirection(null);
   };
 
@@ -282,6 +293,8 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     () => calendarGrid.filter((day) => day.isCurrentMonth && day.doctors?.includes(myDoctorName)),
     [calendarGrid, myDoctorName],
   );
+  // Điện thoại: chọn tên là tự đánh dấu, không cần bấm thêm nút.
+  const markedDoctor = searchedDoctor || myDoctorName || null;
   // Chỉ dựa vào lựa chọn ổn định (không theo rê chuột) để lịch không co giãn bất ngờ.
   const showInspector = Boolean(myDoctorName || searchedDoctor);
   const inspectorDoctor = focusedDoctor || lastInspectedDoctor || myDoctorName || null;
@@ -653,6 +666,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     <>
       <div ref={scheduleShellRef} data-compact={isCompactSchedule} className="schedule-shell">
         <ScheduleHeader
+          compact={isCompactSchedule}
           currentDate={currentDate}
           selectedDoctor={selectedDoctor}
           selectedShiftDate={selectedTourDate}
@@ -687,11 +701,16 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
           onOpenSafetyChecker={() => setIsSafetyCheckerOpen(true)}
           personalStrip={
             <PersonalShiftStrip
+              compact={isCompactSchedule}
               doctorNames={Array.from(
                 new Set([...doctorNamesInMonth, ...allDoctors.map((doctor) => doctor.name)]),
               )}
               selectedName={myDoctorName}
-              onSelectName={handleSelectMyDoctor}
+              onSelectName={(name) => {
+                // Điện thoại chỉ còn một ô chọn: chọn tên mới thì bỏ lượt tìm cũ.
+                if (isCompactSchedule) setDoctorQuery('');
+                handleSelectMyDoctor(name);
+              }}
               active={showMyShifts}
               onToggle={() => {
                 if (!showMyShifts) setDoctorQuery('');
@@ -715,7 +734,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
             onTouchEnd={handleTouchEnd}
           >
             <div className="min-w-[980px] xl:min-w-0">
-              <div className="weekday-row grid grid-cols-7">
+              <div className="tc-weekdays grid grid-cols-7">
                 {weekDays.map((day, index) => {
                   const isSaturday = index === 5;
                   const isSunday = index === 6;
@@ -733,7 +752,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
 
               <div
                 key={`${currentDate.getFullYear()}-${currentDate.getMonth()}`}
-                className={`calendar-month-grid grid grid-cols-7 ${
+                className={`tc-grid grid grid-cols-7 ${
                   slideDirection === 'left'
                     ? 'spatial-slide-left'
                     : slideDirection === 'right'
@@ -904,7 +923,12 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                   role="tab"
                   aria-selected={isSelected}
                   aria-label={`Tuần ${week.index}, ${formatShortDate(week.startDate)} - ${formatShortDate(week.endDate)}${week.hasModified ? ', có lịch đã chỉnh' : ''}${week.hasPostDutyWarning ? ', có cảnh báo ra trực' : ''}${week.hasFatigueWarning ? ', có cảnh báo trực lại quá sớm' : ''}`}
-                  onClick={() => selectMobileWeek(week)}
+                  onClick={() => {
+                    if (selectedMobileWeek && week.id !== selectedMobileWeek.id) {
+                      setSlideDirection(week.index > selectedMobileWeek.index ? 'left' : 'right');
+                    }
+                    selectMobileWeek(week);
+                  }}
                   className={`relative flex shrink-0 snap-start items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
                     isSelected
                       ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
@@ -943,7 +967,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
 
           {selectedMobileWeek && (
             <div
-              className={`flex gap-1 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-1.5 dark:border-slate-700/70 dark:bg-slate-800/60 ${
+              className={`relative flex gap-1 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-1.5 dark:border-slate-700/70 dark:bg-slate-800/60 ${
                 slideDirection === 'left'
                   ? 'spatial-slide-left'
                   : slideDirection === 'right'
@@ -952,16 +976,35 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
               }`}
               onAnimationEnd={handleAnimationEnd}
             >
+              {/* Khung chọn ngày trượt và co giãn theo Lucian #416 (MIT, © 2026 Seokwoooo). */}
+              <span
+                className="strip-thumb"
+                aria-hidden="true"
+                data-dir={dayMotion.dir}
+                style={
+                  {
+                    '--i': Math.max(
+                      0,
+                      selectedMobileWeek.days.findIndex(
+                        (day) => day.date.getTime() === selectedMobileDay?.date.getTime(),
+                      ),
+                    ),
+                    '--n': selectedMobileWeek.days.length,
+                  } as React.CSSProperties
+                }
+              />
               {selectedMobileWeek.days.map((day) => {
                 const dateString = getDateString(day.date);
                 const isSelected =
                   dateString === getDateString(selectedMobileDay?.date || day.date);
                 const pendingCount = pendingRequestCountsByDate[dateString] || 0;
+                const isOnDuty = Boolean(markedDoctor && day.doctors?.includes(markedDoctor));
 
                 return (
                   <button
                     key={dateString}
                     data-date={dateString}
+                    data-tour-color={tourColors[day.tourName || '']}
                     type="button"
                     onClick={() => setSelectedMobileDayString(dateString)}
                     className={`relative min-h-[56px] min-w-0 flex-1 rounded-xl border px-1 py-1 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
@@ -972,12 +1015,14 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                           : 'border-transparent bg-white/60 text-slate-600 dark:bg-slate-900/40 dark:text-slate-300'
                     }`}
                     aria-pressed={isSelected}
-                    aria-label={`Xem lịch ngày ${day.date.toLocaleDateString('vi-VN')}${day.postDutyWarningDoctors.length > 0 ? ', có cảnh báo bác sĩ ra trực' : ''}${day.fatigueWarningDoctors.length > 0 ? ', có cảnh báo bác sĩ trực lại quá sớm' : ''}`}
+                    aria-label={`Xem lịch ngày ${day.date.toLocaleDateString('vi-VN')}${day.isToday ? ', hôm nay' : ''}${isOnDuty ? `, ${markedDoctor} trực` : ''}${day.postDutyWarningDoctors.length > 0 ? ', có cảnh báo bác sĩ ra trực' : ''}${day.fatigueWarningDoctors.length > 0 ? ', có cảnh báo bác sĩ trực lại quá sớm' : ''}`}
                   >
                     <span className="block text-[11px] font-bold uppercase leading-none">
                       {getWeekdayShortLabel(day.date)}
                     </span>
-                    <span className="mt-1 block text-sm font-bold leading-none">
+                    <span
+                      className={`mt-0.5 block text-sm font-bold leading-none ${day.isToday ? 'today-number' : 'py-0.5'}`}
+                    >
                       {day.date.getDate()}
                     </span>
                     <span
@@ -986,11 +1031,10 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                     >
                       {(day.tourName || '-').replace(/^Bs\.\s*/i, '')}
                     </span>
-                    {day.isToday && (
-                      <span
-                        className="mx-auto mt-0.5 block h-1 w-3 rounded-full bg-indigo-500"
-                        aria-hidden="true"
-                      />
+                    {isOnDuty && (
+                      <span key={markedDoctor} className="duty-pill" aria-hidden="true">
+                        Trực
+                      </span>
                     )}
                     <span className="absolute right-1 top-1 flex gap-0.5" aria-hidden="true">
                       {day.isModified && (
@@ -1016,16 +1060,20 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
           )}
 
           {selectedMobileDay && selectedMobileDay.doctors && (
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-sm dark:border-slate-700/70 dark:bg-slate-800/70 sm:p-4">
+            <section
+              data-tour-color={tourColors[selectedMobileDay.tourName || '']}
+              className="rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-sm dark:border-slate-700/70 dark:bg-slate-800/70 sm:p-4"
+            >
               <div className="flex items-start justify-between gap-2.5">
-                <div className="min-w-0">
+                <div
+                  key={selectedMobileDayString}
+                  className="day-heading min-w-0"
+                  style={{ '--d': dayMotion.dir } as React.CSSProperties}
+                >
                   <div className="flex flex-wrap items-center gap-1.5">
                     <h3 className="text-base font-bold leading-tight text-slate-900 dark:text-white sm:text-lg">
-                      {selectedMobileDay.date.toLocaleDateString('vi-VN', {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                      })}
+                      {selectedMobileDay.date.toLocaleDateString('vi-VN', { weekday: 'long' })},{' '}
+                      {selectedMobileDay.date.getDate()}/{selectedMobileDay.date.getMonth() + 1}
                     </h3>
                     {selectedMobileDay.isToday && (
                       <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold text-white dark:bg-indigo-500">
@@ -1096,11 +1144,12 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                 <button
                   type="button"
                   onClick={() => handleRequestClick(selectedMobileDay)}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-bold border-emerald-200 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300"
                   aria-label={`Gửi yêu cầu trực cho ngày ${selectedMobileDay.date.getDate()}`}
                   title="Gửi yêu cầu đổi/nghỉ trực"
                 >
-                  <PlusIcon className="h-5 w-5" />
+                  <PlusIcon className="h-4 w-4" />
+                  Đổi/nghỉ
                 </button>
               </div>
 
@@ -1115,8 +1164,11 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                 </button>
               )}
 
+              {/* Danh sách lướt vào từng dòng theo Lucian #039 (MIT, © 2026 Seokwoooo). */}
               <div
-                className="mt-2.5 overflow-hidden rounded-2xl border border-slate-100 bg-slate-50/80 dark:border-slate-700 dark:bg-slate-900/40 sm:mt-4"
+                key={selectedMobileDayString}
+                style={{ '--d': dayMotion.dir } as React.CSSProperties}
+                className="day-list mt-2.5 overflow-hidden rounded-2xl border border-slate-100 bg-slate-50/80 dark:border-slate-700 dark:bg-slate-900/40 sm:mt-4"
                 aria-label="Danh sách bác sĩ trực"
               >
                 {selectedMobileDay.doctors.map((doctor, doctorIndex) => {
@@ -1130,6 +1182,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                     !hasDoctorPostDutyWarning &&
                     selectedMobileDay.fatigueWarningDoctors.includes(doctor);
                   const isHoveredDoctor = hoveredDoctor === doctor;
+                  const isMarkedDoctor = markedDoctor === doctor;
 
                   const rowClassName = `flex min-h-9 w-full items-center gap-2.5 border-b px-3 py-1.5 text-left transition-colors last:border-b-0 sm:min-h-12 ${
                     isHoveredDoctor
@@ -1143,7 +1196,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                             : hasDoctorFatigueWarning
                               ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-100'
                               : 'border-slate-100 text-slate-700 dark:border-slate-700 dark:text-slate-200'
-                  }`;
+                  }${isMarkedDoctor ? ' is-marked-doctor' : ''}`;
                   const rowContent = (
                     <>
                       <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300 sm:h-7 sm:w-7">
@@ -1173,6 +1226,7 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                       {canEditDoctorRow ? (
                         <button
                           type="button"
+                          style={{ '--k': doctorIndex } as React.CSSProperties}
                           onClick={() => handleDoctorClick(selectedMobileDay, doctorIndex, doctor)}
                           onMouseEnter={() => setHoveredDoctor(doctor)}
                           onMouseLeave={() => setHoveredDoctor(null)}
@@ -1185,7 +1239,12 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                           {rowContent}
                         </button>
                       ) : (
-                        <div className={rowClassName}>{rowContent}</div>
+                        <div
+                          className={rowClassName}
+                          style={{ '--k': doctorIndex } as React.CSSProperties}
+                        >
+                          {rowContent}
+                        </div>
                       )}
                     </React.Fragment>
                   );
