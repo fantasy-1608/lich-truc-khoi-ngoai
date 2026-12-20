@@ -77,4 +77,19 @@ describe('lịch trên điện thoại', () => {
     expect(thumb.style.getPropertyValue('--i')).toBe('0');
     expect(thumb.dataset.dir).toBe('-1');
   });
+
+  it('bấm × bỏ chọn bác sĩ, gỡ đánh dấu và quên tên đã lưu', () => {
+    const { container } = render(<ScheduleView {...props} />);
+    const clearName = { name: 'Bỏ chọn bác sĩ' };
+    expect(screen.queryByRole('button', clearName)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn bác sĩ' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Bs. Hai' }));
+    fireEvent.click(screen.getByRole('button', clearName));
+
+    expect(screen.getByRole('button', { name: 'Chọn bác sĩ' })).toHaveTextContent('Chọn bác sĩ…');
+    expect(screen.queryByRole('button', clearName)).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.is-marked-doctor')).toHaveLength(0);
+    expect(localStorage.getItem('roster_my_doctor_name')).toBeFalsy();
+  });
 });

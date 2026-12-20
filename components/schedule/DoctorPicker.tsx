@@ -2,6 +2,7 @@
 // (MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/).
 // Dùng thay <select> vì danh sách mặc định của máy không gắn hiệu ứng được.
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { XIcon } from '../icons/XIcon';
 
 interface Props {
   names: string[];
@@ -109,6 +110,19 @@ export default function DoctorPicker({ names, value, onChange }: Props) {
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
+      {value && (
+        <button
+          type="button"
+          className="picker-clear"
+          aria-label="Bỏ chọn bác sĩ"
+          onClick={() => {
+            onChange('');
+            close(true);
+          }}
+        >
+          <XIcon className="h-5 w-5" strokeWidth={2.5} />
+        </button>
+      )}
       <ul ref={listRef} id={listId} className="picker-list" role="listbox" aria-label="Bác sĩ">
         {options.map((name, index) => (
           <li
