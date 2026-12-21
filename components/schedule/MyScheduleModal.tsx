@@ -14,7 +14,6 @@ interface MyScheduleModalProps {
   myDoctorName: string | null;
   onSelectMyDoctor: (doctorName: string) => void;
   onSpotlightDoctor: (doctorName: string) => void;
-  onRequestShiftChange?: (day: ScheduleCalendarDay, doctorName: string) => void;
   onJumpToDate?: (date: Date) => void;
   getDoctorsForDate?: (date: Date) => string[] | undefined;
   departmentAssignments?: Record<string, Partial<DepartmentAssignments>>;
@@ -29,7 +28,6 @@ export const MyScheduleModal: React.FC<MyScheduleModalProps> = ({
   myDoctorName,
   onSelectMyDoctor,
   onSpotlightDoctor,
-  onRequestShiftChange,
   onJumpToDate,
   getDoctorsForDate = () => undefined,
   departmentAssignments = {},
@@ -419,18 +417,6 @@ export const MyScheduleModal: React.FC<MyScheduleModalProps> = ({
                                 >
                                   Xem ô lịch
                                 </button>
-                                {onRequestShiftChange && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      onRequestShiftChange(day, myDoctorName);
-                                      onClose();
-                                    }}
-                                    className="text-xs font-bold text-indigo-700 hover:text-indigo-800 dark:text-indigo-300 dark:hover:text-indigo-200 hover:underline px-1 py-0.5"
-                                  >
-                                    Đổi ca
-                                  </button>
-                                )}
                               </div>
                             </div>
                           )}

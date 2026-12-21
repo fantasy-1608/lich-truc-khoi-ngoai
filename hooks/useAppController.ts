@@ -3,17 +3,12 @@ import { View } from '../types';
 import { useScheduleData } from './useScheduleData';
 import { useToast } from './useToast';
 import { useSupabaseAuth } from './useSupabaseAuth';
-import { useShiftRequests } from './useShiftRequests';
 import { editorEmail, isSupabaseConfigured } from '../lib/supabase';
 import {
   clearScheduleEditorEmail,
   setScheduleEditorEmail,
   verifyScheduleEditorEmail,
 } from '../services/scheduleStorage';
-import {
-  clearShiftRequestEditorEmail,
-  setShiftRequestEditorEmail,
-} from '../services/shiftRequestStorage';
 
 export const useAppController = () => {
   const [view, setView] = useState<View>(View.SCHEDULE);
@@ -37,19 +32,10 @@ export const useAppController = () => {
     (message: string) => showToast(message, 'error'),
     [showToast],
   );
-  const handleShiftSuccess = useCallback(
-    (message: string) => showToast(message, 'success'),
-    [showToast],
-  );
 
   const scheduleData = useScheduleData({
     onError: handleScheduleError,
     canWrite,
-  });
-  const shiftRequests = useShiftRequests({
-    canManage: canWrite,
-    onError: handleScheduleError,
-    onSuccess: handleShiftSuccess,
   });
 
   useEffect(() => {
@@ -105,7 +91,6 @@ export const useAppController = () => {
     try {
       await auth.signOut();
       clearScheduleEditorEmail();
-      clearShiftRequestEditorEmail();
       setHasEditorAccess(false);
       setShowEditLogin(false);
       setShowMobileEditNotice(false);
@@ -138,7 +123,6 @@ export const useAppController = () => {
       }
 
       setScheduleEditorEmail(email);
-      setShiftRequestEditorEmail(email);
       setHasEditorAccess(true);
       setShowEditLogin(false);
       setShowMobileEditNotice(false);
@@ -158,7 +142,6 @@ export const useAppController = () => {
 
     // Data hooks
     scheduleData,
-    shiftRequests,
 
     // Toast
     toasts,

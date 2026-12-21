@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import DepartmentDayCell from '../components/department/DepartmentDayCell';
-import ShiftRequestsPanel from '../components/schedule/ShiftRequestsPanel';
 
 describe('gọn giao diện xem', () => {
   it('thu kíp trực thành một dòng tên tua nhưng vẫn giữ đủ tên bên trong', () => {
@@ -38,18 +37,5 @@ describe('gọn giao diện xem', () => {
     expect(screen.queryByText('PKDV')).not.toBeInTheDocument();
     rerender(<DepartmentDayCell {...props} canEdit />);
     expect(screen.getByText('PKDV')).toBeInTheDocument();
-  });
-
-  it('không hiện khung yêu cầu cho người chỉ xem', () => {
-    const { container } = render(
-      <ShiftRequestsPanel
-        canManage={false}
-        isLoading={false}
-        requests={[]}
-        onGoToDate={vi.fn()}
-        onUpdateReview={vi.fn()}
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
   });
 });

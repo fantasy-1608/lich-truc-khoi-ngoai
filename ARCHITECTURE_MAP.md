@@ -2,7 +2,7 @@
 
 ## Overview
 
-Ứng dụng web quản lý và xuất bản **Lịch Trực Khối Ngoại** và **Lịch Phân Công Khoa CTCH** (PKĐK, PKDV, Ứng trực) cho bệnh viện. Hệ thống hỗ trợ xoay tua định kỳ 4 tua theo phiên bản có ngày hiệu lực (`rotationConfig`), kiểm tra an toàn nghỉ ngơi sau trực 24h, tiếp nhận đề xuất đổi/nghỉ trực, xuất PDF và lịch cá nhân `.ics`, đồng thời đóng băng tự động các tháng đã chốt trên cả giao diện lẫn cơ sở dữ liệu Supabase.
+Ứng dụng web quản lý và xuất bản **Lịch Trực Khối Ngoại** và **Lịch Phân Công Khoa CTCH** (PKĐK, PKDV, Ứng trực) cho bệnh viện. Hệ thống hỗ trợ xoay tua định kỳ 4 tua theo phiên bản có ngày hiệu lực (`rotationConfig`), kiểm tra an toàn nghỉ ngơi sau trực 24h, xuất PDF và lịch cá nhân `.ics`, đồng thời đóng băng tự động các tháng đã chốt trên cả giao diện lẫn cơ sở dữ liệu Supabase.
 
 ## Architecture Diagram
 

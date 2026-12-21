@@ -1490,16 +1490,6 @@ html[data-theme-reveal]::view-transition-old(root) {
     background: #fef3c7;
     color: #92400e;
   }
-  .ui-redesign .tc-action.is-pending {
-    background: #fde68a;
-    color: #78350f;
-    cursor: default;
-  }
-  .ui-redesign .tc-action.is-pending.is-manageable {
-    background: #b45309;
-    color: #fff;
-    cursor: pointer;
-  }
   @media (hover: hover) {
     .ui-redesign .tc-action.is-hover {
       opacity: 0;

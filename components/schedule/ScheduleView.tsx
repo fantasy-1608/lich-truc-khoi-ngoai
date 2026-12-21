@@ -8,9 +8,6 @@ import {
   Doctor,
   HolidayScheduleData,
   ScheduleSnapshotEntry,
-  ShiftRequest,
-  ShiftRequestDraft,
-  ShiftRequestStatus,
 } from '../../types';
 import { useCalendarGrid } from '../../hooks/useCalendarGrid';
 import { useDepartmentCalendarGrid } from '../../hooks/useDepartmentCalendarGrid';
@@ -20,9 +17,6 @@ import ReplaceDoctorPopup from './ReplaceDoctorPopup';
 import AddDoctorPopup from './AddDoctorPopup';
 import ResetPopover from './ResetPopover';
 import { exportDepartmentToPDF, exportScheduleToPDF } from '../../utils/export';
-import ShiftRequestModal from './ShiftRequestModal';
-import ShiftRequestsPanel from './ShiftRequestsPanel';
-import DayShiftRequestsModal from './DayShiftRequestsModal';
 import ExportICSModal from '../department/ExportICSModal';
 import StatsModal from '../department/StatsModal';
 import MyScheduleModal from './MyScheduleModal';
@@ -59,19 +53,9 @@ interface ScheduleViewProps {
   onResetOverrides: (date: Date) => void;
   onViewDateChange?: (date: Date) => void;
   holidaySchedule?: HolidayScheduleData;
-  canManageShiftRequests: boolean;
   canEdit: boolean;
   isMobilePortrait: boolean;
   showMobileEditNotice: boolean;
-  shiftRequests: ShiftRequest[];
-  shiftRequestsLoading: boolean;
-  pendingRequestCountsByDate: Record<string, number>;
-  onSubmitShiftRequest: (draft: ShiftRequestDraft) => Promise<void>;
-  onUpdateShiftRequestReview: (
-    id: string,
-    status: ShiftRequestStatus,
-    reviewNote: string,
-  ) => Promise<void>;
   departmentAssignments: Record<string, Partial<DepartmentAssignments>>;
   showPkdv?: boolean;
 }
@@ -81,11 +65,6 @@ const getDateString = (date: Date): string => {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-};
-
-const parseDateString = (dateString: string): Date => {
-  const [year, month, day] = dateString.split('-').map(Number);
-  return new Date(year, month - 1, day);
 };
 
 const formatShortDate = (date: Date): string =>
@@ -109,7 +88,6 @@ interface MobileWeekGroup {
   hasFatigueWarning: boolean;
   id: string;
   index: number;
-  pendingRequestCount: number;
   startDate: Date;
 }
 
@@ -135,15 +113,9 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     rotationStartDate,
     onViewDateChange,
     holidaySchedule,
-    canManageShiftRequests,
     canEdit,
     isMobilePortrait,
     showMobileEditNotice,
-    shiftRequests,
-    shiftRequestsLoading,
-    pendingRequestCountsByDate,
-    onSubmitShiftRequest,
-    onUpdateShiftRequestReview,
     departmentAssignments,
     showPkdv = true,
   } = props;
@@ -164,8 +136,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
   const [selectedTourDate, setSelectedTourDate] = useState<Date | null>(null);
   const [resetPopover, setResetPopover] = useState<ResetPopoverState | null>(null);
   const [addDoctorDay, setAddDoctorDay] = useState<ScheduleCalendarDay | null>(null);
-  const [requestDay, setRequestDay] = useState<ScheduleCalendarDay | null>(null);
-  const [requestsDate, setRequestsDate] = useState<string | null>(null);
   const [isICSModalOpen, setIsICSModalOpen] = useState(false);
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
   const [showMobileWeekDeptOverview, setShowMobileWeekDeptOverview] = useState(false);
@@ -441,25 +411,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
     }
   };
 
-  const handleRequestClick = (day: ScheduleCalendarDay) => {
-    if (!day.doctors) return;
-    setSelectedDoctor(null);
-    setSelectedTourDate(null);
-    setRequestDay(day);
-  };
-
-  const handleViewRequestsClick = (day: ScheduleCalendarDay) => {
-    if (!canManageShiftRequests) return;
-    setRequestsDate(getDateString(day.date));
-  };
-
-  const handleGoToRequestDate = (dateString: string) => {
-    const nextDate = parseDateString(dateString);
-    const monthDate = new Date(nextDate.getFullYear(), nextDate.getMonth(), 1);
-    setCurrentDate(monthDate);
-    onViewDateChange?.(monthDate);
-  };
-
   const weekDays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
   const mobileWeekGroups = useMemo<MobileWeekGroup[]>(() => {
     const groups: MobileWeekGroup[] = [];
@@ -470,10 +421,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
       if (days.length === 0) continue;
 
       const index = groups.length + 1;
-      const pendingRequestCount = days.reduce(
-        (total, day) => total + (pendingRequestCountsByDate[getDateString(day.date)] || 0),
-        0,
-      );
 
       groups.push({
         days,
@@ -485,13 +432,12 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
         hasFatigueWarning: days.some((day) => day.fatigueWarningDoctors.length > 0),
         id: `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}-week-${index}`,
         index,
-        pendingRequestCount,
         startDate: days[0].date,
       });
     }
 
     return groups;
-  }, [calendarGrid, currentDate, holidaySchedule, pendingRequestCountsByDate]);
+  }, [calendarGrid, currentDate, holidaySchedule]);
 
   useEffect(() => {
     if (mobileWeekGroups.length === 0) {
@@ -772,10 +718,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                     onDoctorClick={handleDoctorClick}
                     onAddDoctorClick={openAddDoctor}
                     onResetIconClick={handleResetIconClick}
-                    onRequestClick={handleRequestClick}
-                    onViewRequestsClick={handleViewRequestsClick}
-                    pendingRequestCount={pendingRequestCountsByDate[getDateString(day.date)] || 0}
-                    canManageRequests={canManageShiftRequests}
                     showAddDoctorShortcut={canEdit && showAddDoctorShortcut}
                     isHoliday={isHolidayDate(day.date)}
                     hoveredDoctor={focusedDoctor}
@@ -997,7 +939,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                 const dateString = getDateString(day.date);
                 const isSelected =
                   dateString === getDateString(selectedMobileDay?.date || day.date);
-                const pendingCount = pendingRequestCountsByDate[dateString] || 0;
                 const isOnDuty = Boolean(markedDoctor && day.doctors?.includes(markedDoctor));
 
                 return (
@@ -1039,9 +980,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                     <span className="absolute right-1 top-1 flex gap-0.5" aria-hidden="true">
                       {day.isModified && (
                         <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
-                      )}
-                      {pendingCount > 0 && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                       )}
                       {isHolidayDate(day.date) && (
                         <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
@@ -1140,17 +1078,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                     )}
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleRequestClick(selectedMobileDay)}
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-bold border-emerald-200 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300"
-                  aria-label={`Gửi yêu cầu trực cho ngày ${selectedMobileDay.date.getDate()}`}
-                  title="Gửi yêu cầu đổi/nghỉ trực"
-                >
-                  <PlusIcon className="h-4 w-4" />
-                  Đổi/nghỉ
-                </button>
               </div>
 
               {canEdit && showAddDoctorShortcut && !shouldShowMobileEditNotice && (
@@ -1427,36 +1354,16 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
                 );
               })()}
 
-              {(isHolidayDate(selectedMobileDay.date) ||
-                (pendingRequestCountsByDate[getDateString(selectedMobileDay.date)] || 0) > 0) && (
+              {isHolidayDate(selectedMobileDay.date) && (
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  {isHolidayDate(selectedMobileDay.date) && (
-                    <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
-                      Có lịch lễ
-                    </span>
-                  )}
-                  {(pendingRequestCountsByDate[getDateString(selectedMobileDay.date)] || 0) > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => handleViewRequestsClick(selectedMobileDay)}
-                      className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
-                    >
-                      {pendingRequestCountsByDate[getDateString(selectedMobileDay.date)]} yêu cầu
-                    </button>
-                  )}
+                  <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                    Có lịch lễ
+                  </span>
                 </div>
               )}
             </section>
           )}
         </div>
-
-        <ShiftRequestsPanel
-          canManage={canManageShiftRequests}
-          isLoading={shiftRequestsLoading}
-          requests={shiftRequests}
-          onGoToDate={handleGoToRequestDate}
-          onUpdateReview={onUpdateShiftRequestReview}
-        />
       </div>
 
       {resetPopover && (
@@ -1482,29 +1389,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
           day={addDoctorDay}
           onAddClick={handleAddDoctorClick}
           onClose={() => setAddDoctorDay(null)}
-        />
-      )}
-
-      {requestDay && requestDay.doctors && (
-        <ShiftRequestModal
-          date={requestDay.date}
-          doctorsOnDate={requestDay.doctors}
-          allDoctors={allDoctors}
-          onClose={() => setRequestDay(null)}
-          onSubmit={onSubmitShiftRequest}
-        />
-      )}
-
-      {requestsDate && (
-        <DayShiftRequestsModal
-          date={requestsDate}
-          requests={shiftRequests.filter(
-            (request) =>
-              request.date === requestsDate &&
-              (request.status === 'pending' || request.status === 'in_review'),
-          )}
-          onClose={() => setRequestsDate(null)}
-          onUpdateReview={onUpdateShiftRequestReview}
         />
       )}
 
@@ -1593,10 +1477,6 @@ const ScheduleView: React.FC<ScheduleViewProps> = (props) => {
         onSelectMyDoctor={handleSelectMyDoctor}
         onSpotlightDoctor={(doctorName) => {
           setDoctorQuery(doctorName);
-        }}
-        onRequestShiftChange={(day) => {
-          setIsMyScheduleOpen(false);
-          handleRequestClick(day);
         }}
         onJumpToDate={(date) => {
           handleJumpToDate(date);

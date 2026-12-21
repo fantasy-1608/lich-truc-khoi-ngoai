@@ -14,10 +14,6 @@ interface ScheduleDayCellProps {
   onDoctorClick: (day: ScheduleCalendarDay, doctorIndex: number, doctorName: string) => void;
   onAddDoctorClick: (day: ScheduleCalendarDay) => void;
   onResetIconClick: (e: React.MouseEvent, date: Date) => void;
-  onRequestClick: (day: ScheduleCalendarDay) => void;
-  onViewRequestsClick: (day: ScheduleCalendarDay) => void;
-  pendingRequestCount?: number;
-  canManageRequests?: boolean;
   showAddDoctorShortcut?: boolean;
   isHoliday?: boolean;
   variant?: 'grid' | 'list';
@@ -34,10 +30,6 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
   onDoctorClick,
   onAddDoctorClick,
   onResetIconClick,
-  onRequestClick,
-  onViewRequestsClick,
-  pendingRequestCount = 0,
-  canManageRequests = false,
   showAddDoctorShortcut = false,
   isHoliday = false,
   variant = 'grid',
@@ -192,35 +184,6 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
                 <span className="reset-override-label sr-only">Đã chỉnh</span>
               </button>
             )}
-            {pendingRequestCount > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (canManageRequests) onViewRequestsClick(day);
-                }}
-                className={`grid h-9 min-w-9 place-items-center rounded-full border px-2 text-xs font-bold ${
-                  canManageRequests
-                    ? 'border-amber-500 bg-amber-500 text-white'
-                    : 'border-amber-200 bg-amber-100 text-amber-700'
-                }`}
-                aria-label={
-                  canManageRequests
-                    ? `Xem ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}`
-                    : `Có ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}. Mở khóa để xem chi tiết.`
-                }
-              >
-                {pendingRequestCount}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onRequestClick(day)}
-              className="grid h-9 w-9 place-items-center rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
-              aria-label={`Gửi yêu cầu trực cho ngày ${day.date.getDate()}`}
-              title="Gửi yêu cầu đổi/nghỉ trực"
-            >
-              <PlusIcon className="h-4 w-4" />
-            </button>
           </div>
         </div>
 
@@ -282,27 +245,6 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
                 );
               })}
             </div>
-
-            {pendingRequestCount > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (canManageRequests) onViewRequestsClick(day);
-                }}
-                className={`min-h-8 px-3 rounded-full border text-xs font-bold ${
-                  canManageRequests
-                    ? 'bg-amber-500 border-amber-500 text-white'
-                    : 'bg-amber-100 border-amber-200 text-amber-700'
-                }`}
-                aria-label={
-                  canManageRequests
-                    ? `Xem ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}`
-                    : `Có ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}. Mở khóa để xem chi tiết.`
-                }
-              >
-                {pendingRequestCount} yêu cầu
-              </button>
-            )}
           </div>
         )}
       </article>
@@ -356,43 +298,6 @@ const ScheduleDayCell: React.FC<ScheduleDayCellProps> = ({
             >
               <PlusIcon className="h-3.5 w-3.5" />
               <span>BS</span>
-            </button>
-          )}
-          {hasDuty && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onRequestClick(day);
-              }}
-              className="tc-action is-hover"
-              aria-label={`Gửi yêu cầu trực cho ngày ${day.date.getDate()}`}
-              title="Gửi yêu cầu đổi/nghỉ trực"
-            >
-              <PlusIcon className="h-3.5 w-3.5" />
-              <span>Yêu cầu</span>
-            </button>
-          )}
-          {hasDuty && pendingRequestCount > 0 && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (canManageRequests) onViewRequestsClick(day);
-              }}
-              className={`tc-action is-pending ${canManageRequests ? 'is-manageable' : ''}`}
-              aria-label={
-                canManageRequests
-                  ? `Xem ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}`
-                  : `Có ${pendingRequestCount} yêu cầu chờ cho ngày ${day.date.getDate()}. Mở khóa để xem chi tiết.`
-              }
-              title={
-                canManageRequests
-                  ? 'Xem ai đã gửi yêu cầu trong ngày này'
-                  : 'Mở khóa chỉnh sửa để xem ai đã gửi yêu cầu'
-              }
-            >
-              {pendingRequestCount}
             </button>
           )}
         </div>

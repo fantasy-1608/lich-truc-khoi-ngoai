@@ -27,8 +27,6 @@ describe('ScheduleDayCell fatigue warning', () => {
         onDoctorClick={onDoctorClick}
         onAddDoctorClick={vi.fn()}
         onResetIconClick={vi.fn()}
-        onRequestClick={vi.fn()}
-        onViewRequestsClick={vi.fn()}
       />,
     );
 
@@ -63,8 +61,6 @@ describe('ScheduleDayCell fatigue warning', () => {
         onDoctorClick={vi.fn()}
         onAddDoctorClick={vi.fn()}
         onResetIconClick={vi.fn()}
-        onRequestClick={vi.fn()}
-        onViewRequestsClick={vi.fn()}
       />,
     );
 
@@ -99,8 +95,6 @@ describe('ScheduleDayCell fatigue warning', () => {
         onDoctorClick={vi.fn()}
         onAddDoctorClick={vi.fn()}
         onResetIconClick={vi.fn()}
-        onRequestClick={vi.fn()}
-        onViewRequestsClick={vi.fn()}
       />,
     );
 

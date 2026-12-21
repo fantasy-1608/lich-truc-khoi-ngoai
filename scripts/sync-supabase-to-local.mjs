@@ -79,24 +79,6 @@ async function syncToLocal() {
     }
   }
 
-  // 3. Sync shift_requests
-  console.log('📩 Fetching shift_requests from Supabase...');
-  const { data: shiftRows, error: shiftErr } = await supabase
-    .from('shift_requests')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (shiftErr) {
-    console.log(
-      '   ⚠️ Could not fetch shift_requests from Supabase (or table empty):',
-      shiftErr.message,
-    );
-  } else if (Array.isArray(shiftRows) && shiftRows.length > 0) {
-    const shiftFilePath = path.join(dataDir, 'shift_requests.json');
-    fs.writeFileSync(shiftFilePath, JSON.stringify(shiftRows, null, 2));
-    console.log('   ✅ Downloaded and saved shift_requests.json');
-  }
-
   console.log('🎉 All data successfully synced from Supabase to local data/ directory!');
 }
 

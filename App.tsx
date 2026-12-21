@@ -30,7 +30,6 @@ const App: React.FC = () => {
     isMobilePortrait,
     canWrite,
     scheduleData,
-    shiftRequests,
     toasts,
     showToast,
     hideToast,
@@ -99,15 +98,9 @@ const App: React.FC = () => {
               rotationStartDate={scheduleData.rotationStartDate}
               onViewDateChange={scheduleData.handleSetViewDate}
               holidaySchedule={scheduleData.holidaySchedule}
-              canManageShiftRequests={canWrite}
               canEdit={canWrite}
               isMobilePortrait={isMobilePortrait}
               showMobileEditNotice={showMobileEditNotice}
-              shiftRequests={shiftRequests.requests}
-              shiftRequestsLoading={shiftRequests.isLoading}
-              pendingRequestCountsByDate={shiftRequests.pendingCountsByDate}
-              onSubmitShiftRequest={shiftRequests.submitRequest}
-              onUpdateShiftRequestReview={shiftRequests.updateReview}
               departmentAssignments={scheduleData.departmentAssignments}
               showPkdv={scheduleData.showPkdv}
             />

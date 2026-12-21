@@ -19,15 +19,9 @@ const props = {
   onReplaceDoctor: vi.fn(),
   onAddDoctorToDate: vi.fn(),
   onResetOverrides: vi.fn(),
-  canManageShiftRequests: false,
   canEdit: false,
   isMobilePortrait: true,
   showMobileEditNotice: false,
-  shiftRequests: [],
-  shiftRequestsLoading: false,
-  pendingRequestCountsByDate: {},
-  onSubmitShiftRequest: vi.fn(),
-  onUpdateShiftRequestReview: vi.fn(),
   departmentAssignments: {},
 };
 
