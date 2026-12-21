@@ -11,7 +11,7 @@ const rootDir = path.resolve(__dirname, '..');
 const envPath = path.join(rootDir, '.env.local');
 let supabaseUrl = '';
 let supabaseKey = '';
-let editorEmail = 'email-da-xoa@example.com';
+let editorEmail = '';
 
 if (fs.existsSync(envPath)) {
   const envContent = fs.readFileSync(envPath, 'utf-8');
@@ -34,6 +34,12 @@ if (fs.existsSync(envPath)) {
 
 if (!supabaseUrl || !supabaseKey) {
   console.error('❌ Missing Supabase URL or Key in .env.local');
+  process.exit(1);
+}
+
+// The editor email/unlock value lives only in .env.local, never in the repo.
+if (!editorEmail) {
+  console.error('❌ Missing VITE_EDITOR_EMAIL in .env.local');
   process.exit(1);
 }
 
