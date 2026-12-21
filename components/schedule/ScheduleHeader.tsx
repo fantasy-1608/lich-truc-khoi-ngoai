@@ -86,6 +86,43 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
     }
   };
 
+  const pdfButton = (
+    <button
+      type="button"
+      onClick={handlePDFExport}
+      disabled={isExporting}
+      className={`${compact ? 'tools-item' : 'command-icon header-pdf-button'} pdf-export-button`}
+      data-export-state={isExporting ? 'busy' : exportResult}
+      aria-busy={isExporting}
+      aria-label={
+        isExporting
+          ? 'Đang tạo PDF'
+          : exportResult === 'success'
+            ? 'Đã tạo PDF'
+            : exportResult === 'error'
+              ? 'Thử xuất PDF lại'
+              : 'Xuất PDF'
+      }
+    >
+      {exportResult === 'success' ? (
+        <svg className="pdf-success-check" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12 4 4L19 6" />
+        </svg>
+      ) : (
+        <DownloadIcon className="h-5 w-5" />
+      )}
+      <span>
+        {isExporting
+          ? 'Đang tạo PDF…'
+          : exportResult === 'success'
+            ? 'Đã tạo PDF'
+            : exportResult === 'error'
+              ? 'Thử xuất PDF lại'
+              : 'Xuất PDF'}
+      </span>
+    </button>
+  );
+
   const actions = (
     <div className="command-actions">
       <ScheduleCommandPalette
@@ -148,7 +185,8 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
           </span>
         </button>
       )}
-      <ToolsMenu busy={isExporting}>
+      {!compact && pdfButton}
+      <ToolsMenu busy={compact && isExporting}>
         <button
           type="button"
           onClick={onOpenStats}
@@ -167,40 +205,7 @@ const ScheduleHeader: React.FC<ScheduleHeaderProps> = ({
           <CalendarIcon className="h-5 w-5" />
           <span>Lưu vào lịch điện thoại</span>
         </button>
-        <button
-          type="button"
-          onClick={handlePDFExport}
-          disabled={isExporting}
-          className="tools-item pdf-export-button"
-          data-export-state={isExporting ? 'busy' : exportResult}
-          aria-busy={isExporting}
-          aria-label={
-            isExporting
-              ? 'Đang tạo PDF'
-              : exportResult === 'success'
-                ? 'Đã tạo PDF'
-                : exportResult === 'error'
-                  ? 'Thử xuất PDF lại'
-                  : 'Xuất PDF'
-          }
-        >
-          {exportResult === 'success' ? (
-            <svg className="pdf-success-check" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 12 4 4L19 6" />
-            </svg>
-          ) : (
-            <DownloadIcon className="h-5 w-5" />
-          )}
-          <span>
-            {isExporting
-              ? 'Đang tạo PDF…'
-              : exportResult === 'success'
-                ? 'Đã tạo PDF'
-                : exportResult === 'error'
-                  ? 'Thử xuất PDF lại'
-                  : 'Xuất PDF'}
-          </span>
-        </button>
+        {compact && pdfButton}
       </ToolsMenu>
     </div>
   );

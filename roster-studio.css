@@ -1629,6 +1629,19 @@ html[data-theme-reveal]::view-transition-old(root) {
     display: none;
   }
 
+  /* Nút "Xuất PDF" đứng riêng trên máy tính. */
+  .ui-redesign .header-pdf-button {
+    display: inline-flex;
+    width: auto !important;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.85rem !important;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
   /* Nút "Công cụ". */
   .ui-redesign .tools-menu {
     position: relative;
